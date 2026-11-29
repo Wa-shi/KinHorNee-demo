@@ -101,22 +101,30 @@ const Store=db?{
   watchStock(cb){ return db.doc("stock/s301").onSnapshot(s=>cb(s.exists?(s.data().sold||{}):{}),()=>{}); },
   async setStock(sold){ await db.doc("stock/s301").set({sold}); },
 }:(()=>{
-  const K="khn-demo", bc="BroadcastChannel" in window?new BroadcastChannel(K):null; const subs=new Set();
-  const load=()=>{ try{ return JSON.parse(localStorage.getItem(K))||{orders:{},sold:{}}; }catch(e){ return {orders:{},sold:{}}; } };
+  // web version: this browser (localStorage + BroadcastChannel) plus a free public relay (ntfy.sh) so a phone and the shop screen on different devices see the same orders
+  const K="khn-demo2", bc="BroadcastChannel" in window?new BroadcastChannel(K):null; const subs=new Set();
+  const SEEDS={"seed1":{"allergy":"","avatar":"","canteen":"d3","code":"A-17","createdAt":1,"eta":2,"items":[{"eat":"take","id":"m2","name":"ข้าวไก่ทอด","note":"","opts":["แยกน้ำจิ้ม"],"qty":1,"size":"ธรรมดา","unit":35}],"live":false,"name":"ภูมิ","paid":true,"pay":"qr","s0":"ready","shop":"s301","shopName":"ข้าวมันไก่ยินดี","status":"ready","total":35,"travel":"walk"},"seed2":{"allergy":"กุ้ง","avatar":"praew","canteen":"d3","code":"A-18","createdAt":2,"eta":4,"items":[{"eat":"eat","id":"m5","name":"ข้าวไก่ย่าง","note":"","opts":["ข้าวน้อย"],"qty":1,"size":"พิเศษ","unit":40}],"live":false,"name":"แพรว","paid":true,"pay":"qr","s0":"cooking","shop":"s301","shopName":"ข้าวมันไก่ยินดี","status":"cooking","total":40,"travel":"walk"},"seed3":{"allergy":"","avatar":"","canteen":"d3","code":"A-19","createdAt":3,"eta":6,"items":[{"eat":"take","id":"m1","name":"ข้าวมันไก่","note":"ห่อแยกสองกล่อง","opts":["ไม่ใส่แตงกวา"],"qty":2,"size":"ธรรมดา","unit":35}],"live":false,"name":"มิ้นท์","paid":false,"pay":"cash","s0":"new","shop":"s301","shopName":"ข้าวมันไก่ยินดี","status":"new","total":70,"travel":"moto"},"seed4":{"allergy":"","avatar":"","canteen":"d3","code":"A-20","createdAt":4,"eta":8,"items":[{"eat":"eat","id":"m7","name":"ข้าวขาหมู","note":"","opts":["เผ็ดน้อย"],"qty":1,"size":"ธรรมดา","unit":35}],"live":false,"name":"เจ","paid":true,"pay":"qr","s0":"new","shop":"s301","shopName":"ข้าวมันไก่ยินดี","status":"new","total":35,"travel":"walk"}};
+  const fresh=()=>({orders:JSON.parse(JSON.stringify(SEEDS)),sold:{m4:true}});
+  const load=()=>{ try{ return JSON.parse(localStorage.getItem(K))||fresh(); }catch(e){ return fresh(); } };
   let st=load();
-  const save=()=>{ try{ localStorage.setItem(K,JSON.stringify(st)); }catch(e){} bc&&bc.postMessage(1); subs.forEach(f=>f()); };
+  const room=(new URLSearchParams(location.search).get("room")||"main").replace(/[^a-z0-9_-]/gi,"").slice(0,24)||"main";
+  const TOPIC="kinhornee-demo-r7q4x-"+room, SID=Math.random().toString(36).slice(2,10);
+  const notify=()=>{ try{ localStorage.setItem(K,JSON.stringify(st)); }catch(e){} bc&&bc.postMessage(1); subs.forEach(f=>f()); };
+  const pub=m=>{ try{ fetch("https://ntfy.sh/"+TOPIC,{method:"POST",body:JSON.stringify(Object.assign({sid:SID},m))}).catch(()=>{}); }catch(e){} };
+  const apply=m=>{ if(m.op==="put"&&m.id&&m.o) st.orders[m.id]=Object.assign(st.orders[m.id]||{},m.o); else if(m.op==="del"&&m.id) delete st.orders[m.id]; else if(m.op==="stock"&&m.sold) st.sold=m.sold; else if(m.op==="reset"){ const f=fresh(); st.orders=f.orders; st.sold=f.sold; } };
+  try{ const es=new EventSource("https://ntfy.sh/"+TOPIC+"/sse?since=2h"); es.onmessage=e=>{ try{ const j=JSON.parse(e.data); if(j.event&&j.event!=="message") return; const m=JSON.parse(j.message); if(m.sid===SID) return; apply(m); notify(); }catch(x){} }; }catch(e){}
   const pull=()=>{ st=load(); subs.forEach(f=>f()); };
   bc&&(bc.onmessage=pull); addEventListener("storage",e=>{ if(e.key===K) pull(); });
   const on=f=>{ subs.add(f); setTimeout(f,0); return ()=>subs.delete(f); };
-  return {kind:"local",
+  return {kind:"web",
     watchOrders(cb){ return on(()=>cb(Object.entries(st.orders).map(([id,o])=>Object.assign({id},o)))); },
     watchOrder(id,cb){ return on(()=>cb(st.orders[id]?Object.assign({id},st.orders[id]):null)); },
     async count(){ return Object.keys(st.orders).length; },
-    async add(o){ const id="o"+Date.now(); st.orders[id]=o; save(); return id; },
-    async update(id,p){ if(st.orders[id]){ Object.assign(st.orders[id],p); save(); } },
-    async del(id){ delete st.orders[id]; save(); },
+    async add(o){ const id="o"+Date.now()+SID.slice(0,3); st.orders[id]=o; notify(); pub({op:"put",id,o}); return id; },
+    async update(id,p){ if(st.orders[id]){ Object.assign(st.orders[id],p); notify(); pub({op:"put",id,o:p}); } },
+    async del(id){ delete st.orders[id]; notify(); pub({op:"del",id}); },
     watchStock(cb){ return on(()=>cb(st.sold||{})); },
-    async setStock(sold){ st.sold=sold; save(); },
+    async setStock(sold){ st.sold=sold; notify(); pub({op:"stock",sold}); },
   };
 })();
 let samplePromise=null;
@@ -179,7 +187,7 @@ function Launcher(){
       <a href="#student"><span class="big">${ic("phone",28)}</span>${L("มือถือนิสิต","Student phone")}<small>${L("ไรอั้น เลิกคาบ 12:30 ที่ RB3","Ryan, class ends 12:30 at RB3")}</small></a>
       <a href="#shop"><span class="big">${ic("tv",28)}</span>${L("จอร้าน 24 นิ้ว","Shop screen 24 inch")}<small>${L("ร้านข้าวมันไก่ยินดี หอ 3","Yin Dee Chicken Rice, Dorm 3")}</small></a>
     </div>
-    ${Store.kind==="local"?`<div class="dbnote">${L("ตอนนี้เชื่อมฐานข้อมูลกลางไม่ได้ ออเดอร์จะส่งถึงกันได้เฉพาะหน้าต่างในเบราว์เซอร์เดียวกัน","The shared database is not reachable, so orders only reach windows in this same browser.")}</div>`:""}
+    ${Store.kind==="web"?`<div class="dbnote">${L("เปิดลิงก์นี้ได้ทั้งมือถือและจอร้าน ออเดอร์จะส่งข้ามเครื่องผ่านอินเทอร์เน็ต ใช้เวลา 1 ถึง 2 วินาที","Open this link on the phone and on the shop screen. Orders travel between devices over the internet in 1 to 2 seconds.")}</div>`:""}
   </main>`;
   bindLang(app);
 }
