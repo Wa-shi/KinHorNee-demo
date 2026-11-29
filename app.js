@@ -228,6 +228,13 @@ function Login(){
   bindLang(phone());
   phone().querySelectorAll("[data-in]").forEach(b=>b.onclick=()=>{ b.disabled=true; b.insertAdjacentHTML("beforeend",`<span class="spin ${b.classList.contains("cta")?"dark":"dark"}"></span>`); setTimeout(()=>go(Hello),700); });
 }
+function celebrate(n=46){ // small confetti burst from the top, about 1.5 seconds
+  const cols=["#FAAC1E","#FFFFFF","#6868AC","#22A06B","#E5484D","#FFD166"], W=innerWidth, H=innerHeight;
+  for(let i=0;i<n;i++){ const c=document.createElement("i"); const sz=6+Math.random()*6, x0=W*(.3+Math.random()*.4), y0=H*.28;
+    c.style.cssText=`position:fixed;left:${x0}px;top:${y0}px;width:${sz}px;height:${sz*(Math.random()<.5?1:.45)}px;background:${cols[i%cols.length]};border-radius:${Math.random()<.3?99:2}px;z-index:95;pointer-events:none`;
+    document.body.appendChild(c);
+    const ang=-Math.PI/2+(Math.random()-.5)*Math.PI*1.3, sp=140+Math.random()*220, dx=Math.cos(ang)*sp, dy=Math.sin(ang)*sp, fall=H*.45+Math.random()*H*.3, rot=(Math.random()-.5)*900;
+    c.animate([{transform:"translate(0,0) rotate(0)",opacity:1},{transform:`translate(${dx}px,${dy}px) rotate(${rot/2}deg)`,opacity:1,offset:.35},{transform:`translate(${dx*1.3}px,${dy+fall}px) rotate(${rot}deg)`,opacity:0}],{duration:1300+Math.random()*700,easing:"cubic-bezier(.2,.7,.4,1)"}).onfinish=()=>c.remove(); } }
 function Hello(){
   S.step="hello"; rerender=Hello;
   phone().innerHTML=`<section class="onb pad">
@@ -241,7 +248,8 @@ function Hello(){
     </div>
     <div class="lbtns"><div class="dots"><i class="on"></i><i></i><i></i></div><button class="cta" id="gohello">${L("เริ่มเลย","Get started")}</button></div></section>`;
   bindLang(phone()); document.getElementById("gohello").onclick=()=>go(Timetable);
-}
+ setTimeout(()=>{ celebrate(); buzz([30,40,30]); },350); }
+
 function Timetable(){
   S.step="tt"; rerender=Timetable;
   phone().innerHTML=`<section class="scr pad" style="padding-top:16px">
@@ -270,7 +278,7 @@ function Timetable(){
   document.getElementById("skip").onclick=()=>{ S.tt=TT_DEMO; enterApp(); };
 }
 function saveTT(){ try{ sessionStorage.setItem("khn-tt",JSON.stringify(S.tt)); }catch(e){} }
-function enterApp(){ S.step="app"; try{ sessionStorage.setItem("khn-in","1"); }catch(e){} go(Home); }
+function enterApp(){ S.step="app"; try{ sessionStorage.setItem("khn-in","1"); }catch(e){} go(Home); setTimeout(()=>celebrate(36),250); }
 async function Scan(file,isSample){
   rerender=()=>Scan(file,isSample);
   const url=file?URL.createObjectURL(file):"img/tt.jpg?v=3";
