@@ -231,7 +231,7 @@ function Hello(){
   phone().innerHTML=`<section class="onb pad">
     <div class="lrow"><span class="brand">${LOGO(30)}${L("กินหอนี้","KinHorNee")}</span>${langSeg(true)}</div>
     <div class="lhero">
-      <div class="ring pop"><img src="img/ryan.jpg" alt=""><span class="cam">${ic("camera",18)}</span></div>
+      <div class="ring pop"><img src="img/ryan.jpg?v=3" alt=""><span class="cam">${ic("camera",18)}</span></div>
       <div style="opacity:.85">${L("ยินดีต้อนรับ","Welcome")}</div>
       <h1 style="font-size:40px" class="wave">${L("สวัสดี ไรอั้น","Hi Ryan")}</h1>
       <div class="feat stagger"><span>${L(ME.faculty,ME.facultyEn)}</span><span>${ic("shield",15)}${L("แพ้ถั่วลิสง","Peanut allergy")}</span></div>
@@ -243,7 +243,7 @@ function Hello(){
 function Timetable(){
   S.step="tt"; rerender=Timetable;
   phone().innerHTML=`<section class="scr pad" style="padding-top:16px">
-    <div style="display:flex;align-items:center;gap:10px"><img class="av" src="img/ryan.jpg" alt="" style="width:40px;height:40px;border-width:2px"><div style="flex:1"><b>${L("สวัสดี ไรอั้น","Hi Ryan")}</b><div class="sm">${L("ขั้นที่ 1 จาก 2 ตารางเรียน","Step 1 of 2, timetable")}</div></div>${langSeg(false)}</div>
+    <div style="display:flex;align-items:center;gap:10px"><img class="av" src="img/ryan.jpg?v=3" alt="" style="width:40px;height:40px;border-width:2px"><div style="flex:1"><b>${L("สวัสดี ไรอั้น","Hi Ryan")}</b><div class="sm">${L("ขั้นที่ 1 จาก 2 ตารางเรียน","Step 1 of 2, timetable")}</div></div>${langSeg(false)}</div>
     <h1 style="font-size:26px;line-height:1.35;margin:18px 0 14px">${L("ให้แอปรู้ตารางเรียน เลือกได้ 2 ทาง","Two ways to add your timetable")}</h1>
     <div class="ttcard">
       <div class="h"><span class="mi">${ic("cal",24)}</span><div style="flex:1"><b>${L("ดึงจากระบบทะเบียน มช.","Pull from CMU registration")}</b><small>${L("เร็วที่สุด อัปเดตเองทุกเทอม","Fastest, updates itself every term")}</small></div><span class="tag" style="background:rgba(255,255,255,.18);color:#fff">${L("แนะนำ","Best")}</span></div>
@@ -264,14 +264,14 @@ function Timetable(){
     const rows=phone().querySelectorAll(".ttlist div"); rows.forEach((r,i)=>setTimeout(()=>r.classList.add("got"),300+i*250));
     setTimeout(()=>{ b.classList.add("okb"); b.innerHTML=ic("check",20,3)+L("ได้ 3 วิชาวันอังคาร","Got 3 classes for Tuesday"); S.tt=TT_DEMO; saveTT(); setTimeout(enterApp,800); },1300); };
   document.getElementById("ttfile").onchange=e=>{ const f=e.target.files&&e.target.files[0]; if(f) Scan(f,false); };
-  document.getElementById("ttdemo").onclick=async()=>{ let blob=null; try{ blob=await (await fetch("img/tt.jpg")).blob(); }catch(e){} Scan(blob,true); };
+  document.getElementById("ttdemo").onclick=async()=>{ let blob=null; try{ blob=await (await fetch("img/tt.jpg?v=3")).blob(); }catch(e){} Scan(blob,true); };
   document.getElementById("skip").onclick=()=>{ S.tt=TT_DEMO; enterApp(); };
 }
 function saveTT(){ try{ sessionStorage.setItem("khn-tt",JSON.stringify(S.tt)); }catch(e){} }
 function enterApp(){ S.step="app"; try{ sessionStorage.setItem("khn-in","1"); }catch(e){} go(Home); }
 async function Scan(file,isSample){
   rerender=()=>Scan(file,isSample);
-  const url=file?URL.createObjectURL(file):"img/tt.jpg";
+  const url=file?URL.createObjectURL(file):"img/tt.jpg?v=3";
   phone().innerHTML=`<section class="scr enter">
     <div class="scanhead pad"><div style="display:flex;align-items:center;gap:10px"><button class="back dark" id="bk" aria-label="${L("กลับ","Back")}">${ic("back")}</button><div><b style="font-size:18px">${L("AI กำลังอ่านรูปตาราง","AI is reading your timetable")}</b><div style="font-size:12.5px;opacity:.75">${isSample?L("ตารางเรียนตัวอย่าง","Sample timetable"):esc(file&&file.name)}</div></div></div>
       <div class="scanimg"><img src="${url}" alt=""><i class="beam"></i><i class="hl" id="hl"></i></div></div>
@@ -307,7 +307,7 @@ function Home(){
   const nc=nextClass();
   phone().innerHTML=`<section class="scr home">
    <header class="hero pad">
-    <div class="row"><img class="av" src="img/ryan.jpg" alt=""><div><h1>${L("สวัสดี ไรอั้น","Hi Ryan")}</h1><div class="sub">${L("วันนี้กินอะไรดี","What's for lunch?")}</div></div><div style="margin-left:auto">${langSeg(true)}</div></div>
+    <div class="row"><img class="av" src="img/ryan.jpg?v=3" alt=""><div><h1>${L("สวัสดี ไรอั้น","Hi Ryan")}</h1><div class="sub">${L("วันนี้กินอะไรดี","What's for lunch?")}</div></div><div style="margin-left:auto">${langSeg(true)}</div></div>
     <div class="nextc"><div style="flex:1;min-width:0"><div class="sub">${ic("cal",14)} ${L("คาบต่อไป จากตารางเรียน","Next class, from your timetable")}</div><div class="cn">${esc(nc.n)}</div><div class="sub">${ic("pin",14)} ${esc(nc.room)} ${L("เริ่ม","starts")} ${esc(nc.t)}</div></div>
       <div style="text-align:right"><div class="cd" id="cd">30:00</div><div class="sub">${L("ก่อนเข้าเรียน","until class")}</div></div></div>
     ${ribbon()}
@@ -360,7 +360,7 @@ function openFullMap(){ const bg=document.createElement("div"); bg.className="ma
   document.body.appendChild(bg); let fm=null;
   getMapData().then(d=>{ if(!d||!window.KMap||!document.body.contains(bg)) return; fm=KMap(bg.querySelector("#mapfs"),d,mapCanteens(),{route:true,onSelect:c=>{ fm.focus(c.id,330); const cc=CANTEENS.find(x=>x.id===c.id); toast(`${N(cc)} ${L(`คิว ${cc.q}`,`queue ${cc.q}`)}`); }}); });
   bg.querySelector("#mapclose").onclick=()=>{ fm&&fm.stop(); bg.classList.add("out"); setTimeout(()=>bg.remove(),220); }; }
-function MeSheet(){ sheet(`<div style="display:flex;align-items:center;gap:12px"><img class="av" src="img/ryan.jpg" alt="" style="width:56px;height:56px"><div><h2>${L("ไรอั้น","Ryan")}</h2><div class="sm">${L(ME.faculty,ME.facultyEn)}</div></div></div>
+function MeSheet(){ sheet(`<div style="display:flex;align-items:center;gap:12px"><img class="av" src="img/ryan.jpg?v=3" alt="" style="width:56px;height:56px"><div><h2>${L("ไรอั้น","Ryan")}</h2><div class="sm">${L(ME.faculty,ME.facultyEn)}</div></div></div>
   <div class="lbl">${L("ภาษา","Language")}</div><div>${langSeg(false)}</div>
   <div class="lbl">${L("ของที่แพ้","Allergies")}</div><div class="chips"><span class="tag bad">${ic("alert",13)}${L("ถั่วลิสง","Peanuts")}</span></div>
   <div class="lbl">${L("AI ที่ใช้","AI provider")}</div>
@@ -579,7 +579,7 @@ function Status(){
   S.view="status"; rerender=Status;
   const i=SIDX[o.status]??0, [m1,m2]=msg(o.status);
   phone().innerHTML=`<section class="status pad">
-    <div style="display:flex;align-items:center;gap:10px;margin-top:30px"><img class="av" src="img/ryan.jpg" alt="" style="width:40px;height:40px"><div style="flex:1"><b>${L(esc(o.shopName),"Yin Dee Chicken Rice")}</b><div style="font-size:12.5px;opacity:.8">${o.paid?L("จ่ายแล้ว","Paid"):L("จ่ายที่ร้าน","Pay at shop")} ฿${o.total}</div></div>${langSeg(true)}</div>
+    <div style="display:flex;align-items:center;gap:10px;margin-top:30px"><img class="av" src="img/ryan.jpg?v=3" alt="" style="width:40px;height:40px"><div style="flex:1"><b>${L(esc(o.shopName),"Yin Dee Chicken Rice")}</b><div style="font-size:12.5px;opacity:.8">${o.paid?L("จ่ายแล้ว","Paid"):L("จ่ายที่ร้าน","Pay at shop")} ฿${o.total}</div></div>${langSeg(true)}</div>
     <div style="text-align:center;font-size:14px;opacity:.85">${L("รหัสรับข้าว","Pickup code")}</div><div class="code pop">${esc(o.code)}</div>
     ${kitchenArt(o.status)}
     <div class="msg" id="smsg">${m1}</div><div class="msub">${m2}</div>
@@ -615,7 +615,7 @@ function NFCStage(o){
     <div style="text-align:center;margin-top:60px;opacity:.85">${L("ถึงร้านแล้ว ไรอั้น","You're here, Ryan")}</div>
     <h1>${L("แตะสติกเกอร์ที่เคาน์เตอร์","Tap the sticker at the counter")}</h1>
     <div class="nstage" id="nstage"><i class="nr r1"></i><i class="nr r2"></i><i class="nr r3"></i>
-      <div class="nphone" id="nphone"><i class="notch"></i><img src="img/ryan.jpg" alt=""><b>${esc(o.code)}</b><small>${L("ขอบบนลงแตะ","Top edge down")}</small></div>
+      <div class="nphone" id="nphone"><i class="notch"></i><img src="img/ryan.jpg?v=3" alt=""><b>${esc(o.code)}</b><small>${L("ขอบบนลงแตะ","Top edge down")}</small></div>
       <div class="arrowdn">${ic("back",22,2.6)}</div>
       <button class="nsticker" id="tap"><span class="lgw">${LOGO(26)}</span><span class="nw">${ic("nfc",22)}</span><b>${L("แตะตรงนี้","Tap here")}</b><small>${L("ข้าวมันไก่ยินดี ร้าน A","Yin Dee, stall A")}</small></button></div>
     <div class="nhint">${L("ใช้ขอบบนของมือถือ หรือนาฬิกาแตะ","Use the top of your phone or your watch")}</div>
@@ -633,7 +633,7 @@ function Picked(o){
   S.view="status"; rerender=()=>Picked(S.order);
   const t=fmt(elapsedMin()+o.eta), dishes=o.items.reduce((a,x)=>a+x.qty,0);
   phone().innerHTML=`<section class="picked pad">
-    <div class="bigok"><i class="burst"></i>${Array.from({length:14},(_,k)=>`<i class="conf" style="--a:${k*26}deg;--d:${70+(k%3)*22}px;--c:${["#FAAC1E","#6868AC","#22A06B","#E5484D"][k%4]}"></i>`).join("")}<span class="circ">${ic("check",64,3)}</span><img src="img/ryan.jpg" alt=""></div>
+    <div class="bigok"><i class="burst"></i>${Array.from({length:14},(_,k)=>`<i class="conf" style="--a:${k*26}deg;--d:${70+(k%3)*22}px;--c:${["#FAAC1E","#6868AC","#22A06B","#E5484D"][k%4]}"></i>`).join("")}<span class="circ">${ic("check",64,3)}</span><img src="img/ryan.jpg?v=3" alt=""></div>
     <div class="nfcok">${ic("nfc",16)}${o.by==="shop"?L("ร้านกดส่งให้แล้ว","Handed over by the shop"):L(`แตะสำเร็จ ${t}`,`Tapped at ${t}`)}</div>
     <h1>${L("รับข้าวแล้ว","Picked up")}</h1><div class="sm" style="text-align:center">${esc(o.code)} ${L(`ข้าวมันไก่ยินดี ${dishes} จาน`,`Yin Dee, ${dishes} ${dishes>1?"dishes":"dish"}`)}</div>
     <div class="pcardw">${stepsHtml(3)}<div class="slabels">${STEPS.map((s,k)=>`<span class="${k===3?"now":""}">${L(s[0],s[1])}</span>`).join("")}</div></div>
@@ -838,7 +838,7 @@ function Shop(){
   unsubShop=Store.watchOrders(list=>{ S.orders=list; paintShop(); });
   unsubShopStock=Store.watchStock(sold=>{ S.sold=sold||{}; paintStock(); });
 }
-function pf(o,cls="pf"){ return o.avatar?`<img class="${cls}" src="img/${esc(o.avatar)}.jpg" alt="">`:`<span class="${cls}">${esc((o.name||"?").slice(0,1))}</span>`; }
+function pf(o,cls="pf"){ return o.avatar?`<img class="${cls}" src="img/${esc(o.avatar)}.jpg?v=3" alt="">`:`<span class="${cls}">${esc((o.name||"?").slice(0,1))}</span>`; }
 const prevStatus=new Map();
 function paintShop(){
   if(!document.getElementById("l-new")) return;
