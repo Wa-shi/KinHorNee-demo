@@ -167,7 +167,7 @@ function flyToCart(fromEl){ if(reduceMotion||!fromEl) return; const cb=document.
 // ---------- router ----------
 function route(){ const h=location.hash.replace("#",""); document.title=h==="shop"?"KinHorNee Shop Screen":"KinHorNee Demo";
   killMap(); document.querySelectorAll(".sheetbg,.toast,.lockov,.mapfullbg").forEach(x=>x.remove());
-  if(h==="student") Student(); else if(h==="shop") Shop(); else Launcher(); }
+  if(h==="student") Student(); else if(h==="shop") Shop(); else if(h==="demo") Demo(); else Launcher(); }
 addEventListener("hashchange",route);
 
 // full screen for the web version (phones use Add to Home Screen, laptops and the shop TV use this)
@@ -186,6 +186,7 @@ function Launcher(){
     <div class="opts">
       <a href="#student"><span class="big">${ic("phone",28)}</span>${L("มือถือนิสิต","Student phone")}<small>${L("ไรอั้น เลิกคาบ 12:30 ที่ RB3","Ryan, class ends 12:30 at RB3")}</small></a>
       <a href="#shop"><span class="big">${ic("tv",28)}</span>${L("จอร้าน 24 นิ้ว","Shop screen 24 inch")}<small>${L("ร้านข้าวมันไก่ยินดี หอ 3","Yin Dee Chicken Rice, Dorm 3")}</small></a>
+      <a href="#demo"><span class="big">${ic("expand",28)}</span>${L("โหมดนำเสนอ","Presenter mode")}<small>${L("มือถือกับจอร้านในจอเดียว ซ่อนจอร้านได้","Phone and shop screen together, shop can be hidden")}</small></a>
     </div>
     ${Store.kind==="web"?`<div class="dbnote">${L("เปิดลิงก์นี้ได้ทั้งมือถือและจอร้าน ออเดอร์จะส่งข้ามเครื่องผ่านอินเทอร์เน็ต ใช้เวลา 1 ถึง 2 วินาที","Open this link on the phone and on the shop screen. Orders travel between devices over the internet in 1 to 2 seconds.")}</div>`:""}
   </main>`;
@@ -808,6 +809,26 @@ function renderSafety(){ const box=document.getElementById("aisafe"); if(!box||!
   box.querySelectorAll("[data-cat]").forEach(b=>b.onclick=()=>{ safeCat=b.dataset.cat; bump(b); renderSafety(); }); }
 function provSeg(){ return `<div class="prov" role="group" aria-label="${L("เลือก AI","Choose AI")}">${["gemini","claude"].map(k=>`<button data-prov="${k}" aria-pressed="${S.ai===k}">${AIMARK(14)}${AI_NAME[k]}<small>${k==="gemini"?L("หลัก","main"):L("สำรอง","backup")}</small></button>`).join("")}</div>`; }
 function bindProv(root){ root.querySelectorAll("[data-prov]").forEach(b=>b.onclick=()=>{ S.ai=b.dataset.prov; try{ localStorage.setItem("khn-ai",S.ai); }catch(e){} root.querySelectorAll("[data-prov]").forEach(x=>x.setAttribute("aria-pressed",x===b)); bump(b); toast(S.ai==="gemini"?L("ใช้ Gemini ตัวหลัก (เดโมนี้จำลองคำตอบ เพราะยังไม่ได้ใส่คีย์)","Using Gemini, the main AI (simulated here, no key in the demo)"):L("สลับไปใช้ Claude Sonnet แทน Gemini","Switched to Claude Sonnet instead of Gemini")); }); }
+
+// ================= PRESENTER MODE: phone + shop screen side by side =================
+function Demo(){
+  rerender=Demo; document.title="KinHorNee Presenter";
+  const base=location.href.split("#")[0];
+  let showShop=(()=>{ try{ return localStorage.getItem("khn-demo-shop")!=="0"; }catch(e){ return true; } })();
+  app.innerHTML=`<div class="pres ${showShop?"":"noshop"}">
+    <header class="ptop"><span class="dlogo">${LOGO(26)}</span><b>${L("กินหอนี้ โหมดนำเสนอ","KinHorNee presenter")}</b><span class="psub">${L("สั่งจากมือถือฝั่งซ้าย จอร้านฝั่งขวาจะเด้งทันที","Order on the phone, the shop screen updates right away")}</span>
+      <div class="pbtns"><button class="pbtn" id="tshop" aria-pressed="${showShop}">${ic("tv",18)}<span>${showShop?L("ซ่อนจอร้าน","Hide shop screen"):L("แสดงจอร้าน","Show shop screen")}</span></button>
+      <button class="pbtn" id="preload">${ic("reset",18)}${L("โหลดใหม่","Reload")}</button>
+      ${typeof fsBtn==="function"?fsBtn("pbtn"):""}</div></header>
+    <div class="pstage"><div class="pphone" id="pphone"><div class="bezel"><iframe id="fphone" title="${L("มือถือนิสิต","Student phone")}" src="${base}#student"></iframe></div><div class="plab">${ic("phone",16)}${L("มือถือนิสิต","Student phone")}</div></div>
+      <div class="pshop" id="pshop"><div class="tv"><iframe id="fshop" title="${L("จอร้าน","Shop screen")}" src="${base}#shop"></iframe></div><div class="plab">${ic("tv",16)}${L("จอร้าน 24 นิ้ว ร้านยินดี","Yin Dee 24-inch shop screen")}</div></div></div></div>`;
+  const fit=()=>{ const st=document.querySelector(".pstage"); if(!st) return; const H=st.clientHeight-40, W=st.clientWidth;
+    const ps=Math.min(1,H/844); const ph=document.getElementById("pphone"); ph.style.setProperty("--s",ps); ph.style.width=(410*ps+4)+"px"; ph.style.height=(864*ps+34)+"px";
+    const sw=Math.max(200,W-(410*ps+4)-76), ss=Math.min(sw/1920,H/1080); const sh=document.getElementById("pshop"); sh.style.setProperty("--s",ss); sh.style.width=(1920*ss)+"px"; sh.style.height=(1080*ss+30)+"px"; };
+  fit(); addEventListener("resize",fit);
+  document.getElementById("tshop").onclick=e=>{ showShop=!showShop; try{ localStorage.setItem("khn-demo-shop",showShop?"1":"0"); }catch(x){} const p=document.querySelector(".pres"); p.classList.toggle("noshop",!showShop); const b=e.currentTarget; b.setAttribute("aria-pressed",showShop); b.querySelector("span").textContent=showShop?L("ซ่อนจอร้าน","Hide shop screen"):L("แสดงจอร้าน","Show shop screen"); bump(b); setTimeout(fit,10); };
+  document.getElementById("preload").onclick=()=>{ document.getElementById("fphone").src=base+"#student"; document.getElementById("fshop").src=base+"#shop"; setTimeout(()=>{ try{ document.getElementById("fphone").contentWindow.location.reload(); document.getElementById("fshop").contentWindow.location.reload(); }catch(e){} },50); };
+}
 
 // ================= SHOP DISPLAY =================
 let unsubShop=null, unsubShopStock=null, seen=new Set(), soundOn=false, firstLoad=true;
