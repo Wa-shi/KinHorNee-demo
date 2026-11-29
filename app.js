@@ -85,7 +85,7 @@ const STEPS=[["ร้านรับ","Accepted"],["กำลังทำ","Cook
 const SIDX={new:0,cooking:1,ready:2,picked:3};
 const NEXT={new:"cooking",cooking:"ready"};
 const level=q=>q>=12?"busy":q>=6?"mid":"calm";
-const reduceMotion=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const reduceMotion=false; // the demo always plays its animations
 
 // ---------- shared store: artifact db, or this browser only as a fallback ----------
 let db=null;
@@ -159,6 +159,7 @@ document.addEventListener("pointerdown",e=>{ if(reduceMotion) return; const b=e.
   const r=b.getBoundingClientRect(), s=Math.max(r.width,r.height)*1.2, i=document.createElement("i"); i.className="rip"; i.style.cssText=`width:${s}px;height:${s}px;left:${e.clientX-r.left-s/2}px;top:${e.clientY-r.top-s/2}px`;
   if(getComputedStyle(b).position==="static") b.style.position="relative"; b.style.overflow=b.style.overflow||"hidden"; b.appendChild(i); setTimeout(()=>i.remove(),600); },{passive:true});
 function bump(el){ if(!el||reduceMotion) return; el.classList.remove("bump"); void el.offsetWidth; el.classList.add("bump"); }
+function flyFromImg(img){ if(!img) return; const r=img.getBoundingClientRect(); const g=document.createElement("div"); g.innerHTML=`<img src="${img.getAttribute("src")}" alt="">`; g.style.cssText=`position:fixed;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;z-index:90;pointer-events:none`; g.firstChild.style.cssText="width:100%;height:100%;object-fit:cover;border-radius:14px"; document.body.appendChild(g); requestAnimationFrame(()=>{ flyToCart(g); setTimeout(()=>g.remove(),40); }); }
 function flyToCart(fromEl){ if(reduceMotion||!fromEl) return; const cb=document.getElementById("cartbar"); const img=fromEl.querySelector("img"); if(!img) return;
   const a=img.getBoundingClientRect(), b=cb?cb.getBoundingClientRect():{left:innerWidth/2,top:innerHeight-60,width:0,height:0};
   const f=img.cloneNode(); f.className="flyimg"; f.style.cssText=`left:${a.left}px;top:${a.top}px;width:${a.width}px;height:${a.height}px`; document.body.appendChild(f);
@@ -453,7 +454,7 @@ function Shopmenu(keepScroll){
   if(keepScroll) window.scrollTo(0,y);
   document.getElementById("bk").onclick=()=>go(Home); bindCart();
   phone().querySelectorAll(".mrow").forEach(r=>r.onclick=e=>{ if(e.target.closest("button")) return; const d=DISHES.find(x=>x.id===r.dataset.d); if(stockOf(d)==="out") return; if(d.allergens.includes(ME.allergy)){ r.classList.remove("shake"); void r.offsetWidth; r.classList.add("shake"); buzz(80); toast(L("เมนูนี้มีถั่วลิสง ซึ่งคุณแพ้","This dish has peanuts, which you are allergic to")); return; } DishSheet(d); });
-  phone().querySelectorAll("[data-plus]").forEach(b=>b.onclick=()=>{ const d=DISHES.find(x=>x.id===b.dataset.plus); const ln=S.cart.find(x=>x.id===d.id); if(!ln) return DishSheet(d); ln.qty++; const row=b.closest(".mrow"); Shopmenu(true); bump(phone().querySelector(`[data-d="${d.id}"] .num`)); bump(document.getElementById("cartbar")); });
+  phone().querySelectorAll("[data-plus]").forEach(b=>b.onclick=()=>{ const d=DISHES.find(x=>x.id===b.dataset.plus); const ln=S.cart.find(x=>x.id===d.id); if(!ln) return DishSheet(d); ln.qty++; const row=b.closest(".mrow"); const fimg=row&&row.querySelector("img"); const fr=fimg&&fimg.getBoundingClientRect(); setTimeout(()=>{ if(fimg){ const g=document.createElement("div"); g.innerHTML=`<img src="${fimg.getAttribute("src")}" alt="">`; g.style.cssText=`position:fixed;left:${fr.left}px;top:${fr.top}px;width:${fr.width}px;height:${fr.height}px;z-index:90;pointer-events:none`; g.firstChild.style.cssText="width:100%;height:100%;object-fit:cover;border-radius:14px"; document.body.appendChild(g); flyToCart(g); setTimeout(()=>g.remove(),40); } },0); Shopmenu(true); bump(phone().querySelector(`[data-d="${d.id}"] .num`)); bump(document.getElementById("cartbar")); });
   phone().querySelectorAll("[data-minus]").forEach(b=>b.onclick=()=>{ const i=S.cart.map(x=>x.id).lastIndexOf(b.dataset.minus); if(i<0) return; S.cart[i].qty--; if(S.cart[i].qty<=0) S.cart.splice(i,1); Shopmenu(true); });
 }
 
