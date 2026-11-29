@@ -896,5 +896,23 @@ function paintStock(){ const box=document.getElementById("stock"); if(!box) retu
   box.innerHTML=DISHES.map(d=>{ const sold=S.sold[d.id]===true; return `<div class="stk"><img src="${d.img}" alt="">${esc(N(d))}<button class="sw ${sold?"off":"on"}" data-sk="${d.id}" aria-pressed="${!sold}"><i></i>${sold?L("หมดแล้ว","Sold out"):L("ยังมี","Available")}</button></div>`; }).join("");
   box.querySelectorAll("[data-sk]").forEach(b=>b.onclick=async()=>{ const next=Object.assign({},S.sold); next[b.dataset.sk]=!(S.sold[b.dataset.sk]===true); b.disabled=true; await Store.setStock(next); }); }
 
+// ================= closing song control (YouTube embed, starts at 1:06) =================
+const SONG={id:"v1AaB4WC08o",start:66};
+let ytP=null, ytReady=false, ytWant=false;
+function musicUI(){ if(window.top!==window) return; const h=location.hash.replace("#",""); let m=document.getElementById("music");
+  if(h!=="student"&&h!=="demo"){ if(m) m.style.display="none"; return; }
+  if(!m){ m=document.createElement("div"); m.id="music"; m.className="music";
+    m.innerHTML=`<button id="mplay" aria-label="${L("เล่นเพลง","Play song")}"></button><button id="mrst" aria-label="${L("เริ่มเพลงใหม่","Restart song")}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button><div id="ytbox" aria-hidden="true"></div>`;
+    document.body.appendChild(m);
+    m.querySelector("#mplay").onclick=()=>{ if(!ytReady){ ytWant=!ytWant; paintMusic(); return; } const st=ytP.getPlayerState(); if(st===1||st===3){ ytP.pauseVideo(); } else { ytP.playVideo(); } };
+    m.querySelector("#mrst").onclick=()=>{ ytWant=false; if(ytReady){ ytP.pauseVideo(); ytP.seekTo(SONG.start,true); setTimeout(()=>{ try{ ytP.pauseVideo(); }catch(e){} paintMusic(); },250); } bump(m.querySelector("#mrst")); paintMusic(); };
+    loadYT(); }
+  m.style.display=""; m.classList.toggle("indemo",h==="demo"); paintMusic(); }
+function paintMusic(){ const b=document.getElementById("mplay"); if(!b) return; const playing=ytReady?[1,3].includes(ytP.getPlayerState()):ytWant;
+  b.innerHTML=playing?`<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>`:`<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z"/></svg>`;
+  b.setAttribute("aria-label",playing?L("หยุดเพลงชั่วคราว","Pause song"):L("เล่นเพลง","Play song")); document.getElementById("music").classList.toggle("on",playing); }
+function loadYT(){ if(window.YT&&window.YT.Player) return makeYT(); window.onYouTubeIframeAPIReady=makeYT; const s=document.createElement("script"); s.src="https://www.youtube.com/iframe_api"; s.onerror=()=>{ const m=document.getElementById("music"); if(m) m.remove(); }; document.head.appendChild(s); }
+function makeYT(){ try{ ytP=new YT.Player("ytbox",{width:200,height:200,videoId:SONG.id,playerVars:{start:SONG.start,controls:0,playsinline:1,rel:0,modestbranding:1},events:{onReady:()=>{ ytReady=true; if(ytWant){ ytP.playVideo(); ytWant=false; } paintMusic(); },onStateChange:()=>paintMusic()}}); }catch(e){} }
+addEventListener("hashchange",()=>setTimeout(musicUI,0)); setTimeout(musicUI,0);
 route();
 })();

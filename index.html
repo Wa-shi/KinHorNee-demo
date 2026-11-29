@@ -718,6 +718,13 @@ html,body{min-height:100%;background:var(--bg)}
 .plab{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;opacity:.75}
 .pres.noshop .pshop{display:none}
 @media (max-width:700px){.psub{display:none}}
+/* closing song control */
+.music{position:fixed;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 92px);z-index:88;display:flex;gap:6px;padding:5px;border-radius:99px;background:rgba(23,23,46,.82);box-shadow:0 10px 24px -12px rgba(0,0,0,.6)}
+.music.indemo{bottom:16px;right:16px}
+.music button{width:38px;height:38px;border-radius:99px;border:0;background:rgba(255,255,255,.14);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.music #mplay{background:var(--candle);color:var(--ink)}
+.music.on #mplay{animation:glow 2.4s ease-out infinite}
+#ytbox{position:fixed;left:-9999px;top:0;width:200px;height:200px;pointer-events:none}
 /* hide scroll bars, scrolling still works */
 html,body,*{scrollbar-width:none;-ms-overflow-style:none}
 *::-webkit-scrollbar{display:none;width:0;height:0}
@@ -728,7 +735,7 @@ html,body,*{scrollbar-width:none;-ms-overflow-style:none}
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-<script src="map.js?v=11"></script>
-<script src="app.js?v=11"></script>
+<script src="map.js?v=12"></script>
+<script src="app.js?v=12"></script>
 
 </html>
