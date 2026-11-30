@@ -520,9 +520,16 @@ h3{font-size:clamp(21px,2.2vw,26px)}
 
 /* F2 stock */
 .shoptab{position:absolute;top:-14px;right:22px;display:flex;align-items:center;gap:6px;background:var(--ink);color:#fff;font-size:13px;font-weight:600;padding:5px 12px;border-radius:99px}
-.tapdot{width:18px;height:18px;border-radius:50%;background:rgba(255,255,255,.25);position:relative}
-.tapdot.on{animation:tap .6s ease}
-@keyframes tap{40%{background:var(--candle);transform:scale(.7)}}
+.shoptab .live{font-size:11px;font-weight:700;color:var(--candle);letter-spacing:.02em;transition:color .3s}
+.tapdot{width:18px;height:18px;border-radius:50%;background:var(--candle);position:relative;animation:blink 1.4s ease-in-out infinite}
+@keyframes blink{50%{opacity:.3;transform:scale(.8)}}
+.tapdot::after{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid var(--candle);opacity:0}
+.tapdot.on{animation:tapflash .7s ease}
+.tapdot.on::after{animation:tapring .8s ease-out}
+.tapdot.on.out{background:var(--red)}
+.tapdot.on.out::after{border-color:var(--red)}
+@keyframes tapflash{0%{transform:scale(1)}30%{transform:scale(.55);background:#fff}100%{transform:scale(1)}}
+@keyframes tapring{from{transform:scale(1);opacity:1}to{transform:scale(2.8);opacity:0}}
 .slist{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:8px}
 .sitem{text-align:center;position:relative}
 .sitem img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:16px;transition:filter .5s}
@@ -532,8 +539,17 @@ h3{font-size:clamp(21px,2.2vw,26px)}
 .sitem.out img{filter:grayscale(1) brightness(.85)}
 .sitem.out b{text-decoration:line-through;color:var(--muted)}
 .sitem.out .st{background:var(--redbg);color:var(--red)}
-.sitem.flash::after{content:"";position:absolute;inset:-4px -4px auto;aspect-ratio:1;border-radius:20px;border:3px solid var(--red);animation:ringout .8s ease forwards}
-@keyframes ringout{from{opacity:1;transform:scale(.92)}to{opacity:0;transform:scale(1.06)}}
+.sitem .pic{position:relative;display:block}
+.sitem .pic img{display:block}
+.sitem .tch{position:absolute;left:35%;top:35%;width:30%;aspect-ratio:1;border-radius:50%;background:rgba(255,255,255,.75);pointer-events:none;animation:tch .6s ease-out forwards}
+@keyframes tch{from{transform:scale(.2);opacity:.95}to{transform:scale(3);opacity:0}}
+.sitem .wave{position:absolute;inset:0;border-radius:16px;border:3px solid var(--red);pointer-events:none;animation:wave 1.1s cubic-bezier(.2,.7,.3,1) both}
+.sitem .wave.w2{animation-delay:.22s}.sitem .wave.w3{animation-delay:.44s}
+.sitem .wave.lo{border-color:var(--candle)}
+@keyframes wave{0%{opacity:.95;transform:scale(1)}100%{opacity:0;transform:scale(1.3)}}
+.sitem.jelly .pic{animation:jelly .75s ease}
+@keyframes jelly{0%{transform:scale(1)}20%{transform:scale(.9,1.08)}40%{transform:scale(1.07,.93)}60%{transform:scale(.97,1.03)}80%{transform:scale(1.01,.99)}100%{transform:scale(1)}}
+.sitem .st.pop{animation:pop .45s var(--spring)}
 
 /* F3 pinto play */
 .pintoplay{display:grid;grid-template-columns:1fr 210px;gap:20px;align-items:end}

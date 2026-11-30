@@ -189,12 +189,18 @@ onView($("#fModes"),async()=>{ await wait(1600); if(touched) return; $('[data-go
 // ---------- F2: sold out, live ----------
 const SD=[["m1","ข้าวมันไก่"],["m5","ข้าวไก่ย่าง"],["m2","ข้าวไก่ทอด"],["m4","ข้าวหมูทอด"],["m3","ข้าวหมูแดง"],["m7","ข้าวขาหมู"]];
 const sList=$("#sList");
-if(sList) sList.innerHTML=SD.map(([id,n])=>`<li class="sitem" data-d="${id}"><img src="../img/${id}.jpg" alt="${n}" loading="lazy"><b>${n}</b><span class="st">ยังมี</span></li>`).join("");
+if(sList) sList.innerHTML=SD.map(([id,n])=>`<li class="sitem" data-d="${id}"><span class="pic"><img src="../img/${id}.jpg" alt="${n}" loading="lazy"></span><b>${n}</b><span class="st">ยังมี</span></li>`).join("");
 const STOCKSEQ=[["m3","low","เหลือ 3"],["m4","out","หมดแล้ว"],["m3","low","เหลือ 1"],["m3","out","หมดแล้ว"],["m2","low","เหลือ 2"],[null]];
+const restart=(el,c)=>{ el.classList.remove(c); void el.offsetWidth; el.classList.add(c); };
+const fx=(pic,html,ms)=>{ pic.insertAdjacentHTML("beforeend",html); setTimeout(()=>$$(".tch,.wave",pic).forEach(x=>x.remove()),ms); };
 let si=0;
-loopWhileVisible($("#fStock"),()=>{ const [id,cls,txt]=STOCKSEQ[si++%STOCKSEQ.length]; const tap=$("#stockTap"); tap.classList.remove("on"); void tap.offsetWidth; tap.classList.add("on");
+loopWhileVisible($("#fStock"),()=>{ const [id,cls,txt]=STOCKSEQ[si++%STOCKSEQ.length]; const tap=$("#stockTap");
+  tap.classList.toggle("out",cls==="out"); restart(tap,"on");
   if(!id){ $$(".sitem",sList).forEach(el=>{ el.className="sitem"; $(".st",el).textContent="ยังมี"; }); return; }
-  const el=$(`[data-d="${id}"]`,sList); el.className="sitem "+cls; $(".st",el).textContent=txt; if(cls==="out"){ void el.offsetWidth; el.classList.add("flash"); } },2000);
+  const el=$(`[data-d="${id}"]`,sList), pic=$(".pic",el), st=$(".st",el);
+  el.className="sitem "+cls; st.textContent=txt; restart(st,"pop");
+  if(cls==="out"){ restart(el,"jelly"); fx(pic,'<i class="tch"></i><i class="wave"></i><i class="wave w2"></i><i class="wave w3"></i>',1800); }
+  else fx(pic,'<i class="tch"></i><i class="wave lo"></i>',1300); },2000);
 
 // ---------- F3: dishes fly into the pinto ----------
 const PD=[{id:"m1",n:"ข้าวมันไก่",p:35},{id:"m5",n:"ข้าวไก่ย่าง",p:35,note:"โปรตีนสูง"},{id:"m2",n:"ข้าวไก่ทอด",p:35,note:"มีแป้งสาลี"},{id:"m3",n:"ข้าวหมูแดง",p:35,peanut:1}];
