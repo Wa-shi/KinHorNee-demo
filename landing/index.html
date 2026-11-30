@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="landing.css?v=3">
+<link rel="stylesheet" href="landing.css?v=4">
 </head>
 <body>
 
@@ -62,8 +62,8 @@
     </div>
 
     <div class="herovis" aria-hidden="true">
-      <div class="iphone hp2"><div class="scr"><div class="sb"><b>12:32</b><i></i></div><video class="vid" src="vid/map.mp4" poster="vid/map.jpg" muted loop playsinline autoplay preload="auto"></video></div></div>
-      <div class="iphone hp1"><div class="scr"><div class="sb"><b>12:31</b><i></i></div><video class="vid" src="vid/home.mp4" poster="vid/home.jpg" muted loop playsinline autoplay preload="auto"></video></div></div>
+      <div class="iphone hp2"><div class="scr"><div class="sb"><b>12:32</b><i></i></div><video class="vid" src="vid/map.mp4?v=2" poster="vid/map.jpg?v=2" muted loop playsinline autoplay preload="auto"></video></div></div>
+      <div class="iphone hp1"><div class="scr"><div class="sb"><b>12:31</b><i></i></div><video class="vid" src="vid/home.mp4?v=2" poster="vid/home.jpg?v=2" muted loop playsinline autoplay preload="auto"></video></div></div>
       <div class="chip c-live"><i class="pulse"></i>คิวสด ทั้ง มช.</div>
       <div class="chip c-time"><span data-ic="clock"></span><div><b>ทันเรียน 12:56</b><small>ถึงห้อง ILC ก่อน 4 นาที</small></div></div>
       <div class="chip c-ai"><span data-ai></span><div><b>AI จัดเมนูให้ 5 คน</b><small>เลี่ยงถั่วลิสงแล้ว</small></div></div>
@@ -196,8 +196,8 @@
     </ol>
     <div class="stage" aria-hidden="true">
       <div class="stick">
-        <div class="iphone big"><div class="scr"><div class="sb"><b id="sbTime">12:30</b><i></i></div><video id="stageVid" class="vid" src="vid/login.mp4" poster="vid/login.jpg" muted loop playsinline preload="auto"></video></div></div>
-        <div class="tv" id="stageTv"><video src="vid/shop.mp4" poster="vid/shop.jpg" muted loop playsinline preload="none"></video><span class="pop">ออเดอร์เด้งเข้าจอร้าน</span></div>
+        <div class="iphone big"><div class="scr"><div class="sb"><b id="sbTime">12:30</b><i></i></div><video id="stageVid" class="vid" src="vid/login.mp4?v=2" poster="vid/login.jpg?v=2" muted loop playsinline preload="auto"></video></div></div>
+        <div class="tv" id="stageTv"><video src="vid/shop.mp4?v=2" poster="vid/shop.jpg?v=2" muted loop playsinline preload="none"></video><span class="pop">ออเดอร์เด้งเข้าจอร้าน</span></div>
       </div>
     </div>
   </div>
@@ -275,7 +275,7 @@
         <span class="sm" id="shopMsg">กดแล้วออเดอร์ใหม่จะเด้งบนจอร้านด้านล่าง ลองกด เริ่มทำ หรือ เสร็จแล้ว บนจอได้เลย</span>
       </div>
     </div>
-    <div class="tv shoptv"><div class="ifr" id="shopIfr" data-src="../index.html#shop" data-w="1440" data-h="1000"><img src="vid/shop.jpg" alt="จอร้านกินหอนี้" class="ph"></div></div>
+    <div class="tv shoptv"><div class="ifr" id="shopIfr" data-src="../index.html#shop" data-w="1440" data-h="1000"><img src="vid/shop.jpg?v=2" alt="จอร้านกินหอนี้" class="ph"></div></div>
   </div>
 
   <!-- pickup storyboard -->
@@ -343,49 +343,43 @@
         <li><b>5</b>ตัดของหมด แล้วเช็กงบรวมและเวลาถึงห้อง</li>
         <li><b>6</b>AI จัดให้ทีละคน แล้วรอคุณกดยืนยัน</li>
       </ol>
-      <p class="note">แผนภาพจำลองจากเดโม ใช้เมนูและข้อมูลแพ้อาหารจริงของหอ 3 จาน "AI พลาด" ในขั้น 4 จำลองตามผลวัดจริงที่ AI หลุด 1 จาน</p>
+      <p class="note">แผนภาพจำลองจากเดโม ใช้เมนูและข้อมูลแพ้อาหารจริงของหอ 3 จาน "AI พลาด" เป็นตัวอย่างประกอบ ส่วนผลทดสอบจริงอยู่ในตารางด้านล่าง</p>
     </div>
 
     <!-- metrics -->
     <div class="metrics" id="metrics">
-      <div class="mcard">
-        <h3>ตัวตรวจของแพ้ในแอป</h3>
-        <p class="sm">ทดสอบกับเมนูหอ 3 ตรวจถั่วลิสงและนม รวม 128 คู่จานกับสารก่อภูมิแพ้</p>
-        <div class="kpis4">
-          <div><b data-num="98" data-suf="%">0</b><small>Recall ของ AI</small></div>
-          <div class="hi"><b data-num="100" data-suf="%">0</b><small>Recall หลังตรวจซ้ำ</small></div>
-          <div><b data-num="97.9" data-suf="%" data-dec="1">0</b><small>Precision</small></div>
-          <div><b data-num="98.4" data-suf="%" data-dec="1">0</b><small>Accuracy</small></div>
+      <div class="mcard wide algcard" id="alg">
+        <div class="mtop">
+          <div><h3>ทดสอบจริง: AI ทายของแพ้จากชื่อเมนู</h3><p class="sm" id="algSub">ให้ Claude ทายสารก่อภูมิแพ้และข้อจำกัด 13 ชนิด ของเมนูจริง 246 จาน โดยเห็นแค่ชื่อจาน แล้วเทียบกับฐานข้อมูลเมนู v3 นับ "อาจมีปน" เป็นมีด้วย</p></div>
+          <div class="kpis4">
+            <div><b id="kRec">0</b><small>Recall ของ AI</small></div>
+            <div class="hi"><b id="kRec2">0</b><small>Recall หลังตรวจซ้ำ</small></div>
+            <div><b id="kPre">0</b><small>Precision</small></div>
+            <div><b id="kAcc">0</b><small>Accuracy</small></div>
+          </div>
         </div>
-        <div class="cm2">
-          <span></span><span class="ch">มีจริง</span><span class="ch">ไม่มีจริง</span>
-          <span class="rh">AI บอกเสี่ยง</span><span class="c tp"><b>47</b><small>จับได้ TP</small></span><span class="c fp"><b>1</b><small>เตือนเกิน FP</small></span>
-          <span class="rh">AI บอกปลอดภัย</span><span class="c fn" id="fnCell"><b>1</b><small>หลุด FN</small><em>ฐานข้อมูลจับได้ เหลือ 0</em></span><span class="c tn"><b>79</b><small>ปลอดภัย TN</small></span>
+        <div class="alggrid">
+          <div class="algmap">
+            <div class="algscroll"><canvas id="algCanvas" aria-label="แผนที่ผลทาย เมนู 246 จาน คูณ สาร 13 ชนิด"></canvas></div>
+            <div class="tip" id="algTip" hidden></div>
+            <div class="alglegend" id="algLegend"></div>
+          </div>
+          <div class="algside">
+            <div><h4>ตาราง 2x2 รวมทุกช่อง</h4><div class="cm2">
+              <span></span><span class="ch">มีจริง</span><span class="ch">ไม่มีจริง</span>
+              <span class="rh">AI บอกมี</span><span class="c tp"><b id="cTP">0</b><small>จับได้ TP</small></span><span class="c fp"><b id="cFP">0</b><small>เตือนเกิน FP</small></span>
+              <span class="rh">AI บอกไม่มี</span><span class="c fn" id="fnCell"><b id="cFN">0</b><small>หลุด FN</small><em>ฐานข้อมูลจับได้ เหลือ 0</em></span><span class="c tn"><b id="cTN">0</b><small>ถูกว่าไม่มี TN</small></span>
+            </div>
+            <p class="formula" id="algFormula"></p></div>
+            <div><h4>Recall รายสาร</h4>
+            <div class="rbars" id="algBars"></div></div>
+            <div><h4>จานที่ AI หลุด แต่ฐานข้อมูลจับได้</h4>
+            <ul class="confs" id="algMiss"></ul></div>
+          </div>
         </div>
-        <p class="formula">Recall = TP ÷ (TP + FN) = 47 ÷ 48 = 98% และเมื่อฐานข้อมูลเมนูตรวจซ้ำ จานที่หลุดถึงมือคุณเป็น 0</p>
+        <p class="insight"><span data-ic="shield"></span><span id="algInsight">ดูจากชื่อจานอย่างเดียว AI พลาดของที่มองไม่เห็น เช่น หมูจากครัวที่ใช้ร่วมกัน 39 ช่อง และถั่วลิสงที่ร้านโรยในเมนูต้มยำ 5 จาน แอปจึงไม่เชื่อ AI คนเดียว ทุกจานต้องผ่านฐานข้อมูลเมนูที่ร้านยืนยันอีกชั้น ช่องที่ AI หลุดจึงไม่ถึงมือคนแพ้</span></p>
       </div>
 
-      <div class="mcard wide">
-        <div class="mtop">
-          <div><h3>โมเดลดูรูปอาหารไทย 48 เมนู</h3><p class="sm">ผลทดสอบของทีม 240 รูป เมนูละ 5 รูป ชี้ที่ช่องเพื่อดูว่ารูปไหนถูกทายเป็นอะไร</p></div>
-          <div class="kpis4">
-            <div><b data-num="74.2" data-suf="%" data-dec="1">0</b><small>Accuracy</small></div>
-            <div><b data-num="74.2" data-suf="%" data-dec="1">0</b><small>Recall เฉลี่ย</small></div>
-            <div><b data-num="77.0" data-suf="%" data-dec="1">0</b><small>Precision เฉลี่ย</small></div>
-            <div><b data-num="72.8" data-suf="%" data-dec="1">0</b><small>F1 เฉลี่ย</small></div>
-          </div>
-        </div>
-        <div class="cmgrid">
-          <div class="heat"><canvas id="cmCanvas" width="480" height="480" aria-label="confusion matrix 48 เมนู"></canvas><div class="tip" id="cmTip" hidden></div><span class="ax ay">ของจริง</span><span class="ax axx">โมเดลทาย</span></div>
-          <div class="side">
-            <h4>Recall รายเมนู</h4>
-            <div class="rbars" id="rBars"></div>
-            <h4>คู่ที่ทายสลับกันบ่อย</h4>
-            <ul class="confs" id="confs"></ul>
-          </div>
-        </div>
-        <p class="insight"><span data-ic="shield"></span>ดูรูปอย่างเดียวพลาดได้ราว 1 ใน 4 เช่น ส้มตำที่มีถั่วลิสงถูกทายเป็นข้าวมันไก่ แอปจึงใช้โมเดลนี้แค่ช่วยค้นหาและช่วยร้านกรอกเมนู ส่วนเรื่องแพ้อาหาร ตัดสินจากฐานข้อมูลเมนูที่ร้านยืนยันเท่านั้น</p>
-      </div>
     </div>
   </div>
 </section>
@@ -490,6 +484,6 @@
   </div>
 </footer>
 
-<script src="landing.js?v=3"></script>
+<script src="landing.js?v=4"></script>
 </body>
 </html>

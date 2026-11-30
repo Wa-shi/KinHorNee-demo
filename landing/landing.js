@@ -130,21 +130,22 @@ onView(stats,()=>{ stats.classList.add("play"); $$("[data-count]",stats).forEach
 
 // ---------- a day: the sticky iPhone plays the real clip for each step ----------
 const steps=$$(".step"), sv=$("#stageVid"), sbTime=$("#sbTime"), tv=$("#stageTv"), tvVid=tv&&$("video",tv);
-let curClip="login", clipTok=0;
-function showClip(name){ if(!sv||name===curClip) return; curClip=name; const tok=++clipTok;
-  sv.classList.add("fade");
-  setTimeout(()=>{ if(tok!==clipTok) return; sv.poster=`vid/${name}.jpg`; sv.src=`vid/${name}.mp4`;
-    const go=()=>{ if(tok!==clipTok) return; sv.classList.remove("fade"); sv.play().catch(()=>{}); };
-    sv.addEventListener("loadeddata",go,{once:true}); setTimeout(go,900); },200); }
+let curClip="login", clipTok=0, front=sv;
+// two stacked videos: the next clip loads behind the current one and only shows once it can play, so there is never a blank frame
+const sv2=sv&&sv.cloneNode(); if(sv2){ sv2.id="stageVid2"; sv2.removeAttribute("src"); sv2.removeAttribute("poster"); sv2.preload="auto"; sv2.classList.add("fade"); sv.after(sv2); }
+function showClip(name){ if(!sv||name===curClip) return; curClip=name; const tok=++clipTok, back=front===sv?sv2:sv, old=front;
+  back.poster=`vid/${name}.jpg?v=2`; back.src=`vid/${name}.mp4?v=2`;
+  const go=()=>{ if(tok!==clipTok) return; back.currentTime=0; back.play().catch(()=>{}); back.classList.remove("fade"); old.classList.add("fade"); front=back; setTimeout(()=>{ if(front!==old) old.pause(); },400); };
+  if(back.readyState>=3) go(); else back.addEventListener("canplay",go,{once:true}); }
 if(sv){
   const sio=new IntersectionObserver(es=>es.forEach(e=>{ if(!e.isIntersecting||NARROW()) return; const st=e.target;
     steps.forEach(s=>s.classList.toggle("on",s===st)); showClip(st.dataset.clip); sbTime.textContent=st.dataset.t;
     const tvOn=!!st.dataset.tv; tv.classList.toggle("on",tvOn); if(tvOn){ tvVid.preload="auto"; tvVid.currentTime=0; tvVid.play().catch(()=>{}); } else tvVid.pause(); }),{rootMargin:"-45% 0px -45% 0px"});
   steps.forEach(s=>sio.observe(s)); steps[0]&&steps[0].classList.add("on");
-  onView($("#day"),v=>{ if(NARROW()) return; v?sv.play().catch(()=>{}):sv.pause(); },{once:false,t:.05});
+  onView($("#day"),v=>{ if(NARROW()) return; v?front.play().catch(()=>{}):front.pause(); },{once:false,t:.05});
   // on phones there is no sticky stage: each step gets its own little iPhone
   const addInline=()=>{ if(!NARROW()||$(".mvid")) return;
-    steps.forEach(s=>{ const c=s.dataset.clip; s.insertAdjacentHTML("beforeend",`<div class="iphone mvid"><div class="scr"><div class="sb"><b>${s.dataset.t}</b><i></i></div><video class="vid" data-src="vid/${c}.mp4" poster="vid/${c}.jpg" muted loop playsinline preload="none"></video></div></div>`);
+    steps.forEach(s=>{ const c=s.dataset.clip; s.insertAdjacentHTML("beforeend",`<div class="iphone mvid"><div class="scr"><div class="sb"><b>${s.dataset.t}</b><i></i></div><video class="vid" data-src="vid/${c}.mp4?v=2" poster="vid/${c}.jpg?v=2" muted loop playsinline preload="none"></video></div></div>`);
       vio.observe($("video",s)); }); };
   addInline(); addEventListener("resize",addInline);
 }
@@ -261,7 +262,7 @@ if(dbRows){
   const tb=$("#dbTable"); tb.addEventListener("mouseenter",()=>dbPause=true); tb.addEventListener("mouseleave",()=>dbPause=false);
   tb.addEventListener("focus",()=>dbPause=true); tb.addEventListener("blur",()=>dbPause=false);
   tb.addEventListener("wheel",e=>{ if(!dbData) return; e.preventDefault(); dbY=Math.max(0,dbY+e.deltaY*.6); },{passive:false});
-  onView(tb,v=>{ dbVisible=v; if(v) requestAnimationFrame(dbTick); },{once:false,t:.05});
+  onView(tb,v=>{ dbVisible=v; tb.classList.toggle("vis",v); if(v) requestAnimationFrame(dbTick); },{once:false,t:.05});
   $$("[data-al]").forEach(b=>b.onclick=()=>{ dbAl=+b.dataset.al; $$("[data-al]").forEach(x=>x.setAttribute("aria-pressed",x===b)); paintDB(); });
 }
 
@@ -298,6 +299,8 @@ function buildNet(){ if(!svg) return; svg.innerHTML="";
     const t=el("text",{x:hx,y:46,"text-anchor":"middle","font-size":14,"font-weight":600,opacity:.85},g); t.textContent=c.t;
     const n=el("text",{x:hx,y:72,"text-anchor":"middle",class:"nCount"},g); n.textContent=c.n; NET.heads[k]=g; });
   const E=el("g",{},svg), N=el("g",{},svg), T=el("g",{},svg);
+  // soft S-curves between columns, like synapses, instead of straight rulers
+  const curve=(x1,y1,x2,y2)=>{ const m=(x2-x1)*.5; return el("path",{d:`M${x1} ${y1}C${x1+m} ${y1} ${x2-m} ${y2} ${x2} ${y2}`,class:"nE"},E); };
   // column 0: 64 dots
   for(let i=0;i<64;i++){ const id="m"+(i+1), cx=CX[0]-27+(i%4)*18, cy=TOPY+6+Math.floor(i/4)*22;
     NET.dots.push({id,x:cx,y:cy,el:el("circle",{cx,cy,r:5.5,class:"nDot"},N)}); }
@@ -306,10 +309,10 @@ function buildNet(){ if(!svg) return; svg.innerHTML="";
   const P0=(k,list)=>list.map((id,i)=>({id,x:CX[k],y:yOf(i,list.length)}));
   const pos={1:P0(1,colList[1]),2:P0(2,colList[2]),3:P0(3,colList[3]),4:P0(4,colList[4])};
   NET.dots.forEach((d,i)=>{ const targets=L1.includes(d.id)?[d.id]:[L1[(i*5)%13],L1[(i*7+3)%13]];
-    targets.forEach(t=>{ const p=pos[1].find(q=>q.id===t); NET.edges.push({k:0,a:d.id,b:t,el:el("line",{x1:d.x+6,y1:d.y,x2:p.x-17,y2:p.y,class:"nE"},E)}); }); });
-  for(let k=1;k<4;k++) pos[k].forEach(a=>pos[k+1].forEach(b=>NET.edges.push({k,a:a.id,b:b.id,el:el("line",{x1:a.x+17,y1:a.y,x2:b.x-17,y2:b.y,class:"nE"},E)})));
+    targets.forEach(t=>{ const p=pos[1].find(q=>q.id===t); NET.edges.push({k:0,a:d.id,b:t,el:curve(d.x+6,d.y,p.x-17,p.y)}); }); });
+  for(let k=1;k<4;k++) pos[k].forEach(a=>pos[k+1].forEach(b=>NET.edges.push({k,a:a.id,b:b.id,el:curve(a.x+17,a.y,b.x-17,b.y)})));
   const pp=PEOPLE5.map((p,i)=>({x:CX[5],y:yOf(i,5,74)}));
-  pos[4].forEach(a=>pp.forEach((b,j)=>NET.edges.push({k:4,a:a.id,b:"p"+j,el:el("line",{x1:a.x+17,y1:a.y,x2:b.x-20,y2:b.y,class:"nE"},E)})));
+  pos[4].forEach(a=>pp.forEach((b,j)=>NET.edges.push({k:4,a:a.id,b:"p"+j,el:curve(a.x+17,a.y,b.x-20,b.y)})));
   // dish nodes
   for(let k=1;k<=4;k++) pos[k].forEach(p=>{ const g=el("g",{class:"nN"},N);
     el("circle",{cx:p.x,cy:p.y,r:16,class:"ring"},g);
@@ -379,47 +382,66 @@ async function runNet(){ if(!svg) return; const tok=++netTok, alive=()=>tok===ne
 if(svg){ buildNet(); onView($("#net"),runNet,{t:.3}); $$("[data-replay=net]").forEach(b=>b.onclick=runNet);
   $$("[data-prov]").forEach(b=>b.onclick=()=>{ provName=b.dataset.prov==="gemini"?"Gemini":"Claude"; $$("[data-prov]").forEach(x=>x.setAttribute("aria-pressed",x===b)); runNet(); }); }
 
-// ---------- AI 3: metrics ----------
-const metrics=$("#metrics");
-onView(metrics,()=>{ $$("[data-num]",metrics).forEach(b=>countUp(b,+b.dataset.num,1300,+(b.dataset.dec||0),b.dataset.suf||""));
-  setTimeout(()=>$("#fnCell").classList.add("fixed"),1900); },{t:.2});
-const TH=["แกงเขียวหวาน","แกงเทโพ","แกงเลียง","ต้มจืดเต้าหู้หมูสับ","มะระยัดไส้","มัสมั่น","แกงส้ม","ไก่ผัดเม็ดมะม่วง","ไข่เจียว","ไข่ดาว","ไข่พะโล้","ไข่ลูกเขย","กล้วยบวชชี","ก๋วยเตี๋ยวคั่วไก่","กะหล่ำปลีผัดน้ำปลา","กุ้งแม่น้ำเผา",
-  "กุ้งอบวุ้นเส้น","ขนมครก","ข้าวเหนียวมะม่วง","ข้าวขาหมู","ข้าวคลุกกะปิ","ข้าวซอย","ข้าวผัด","ข้าวผัดกุ้ง","ข้าวมันไก่","ข้าวหมกไก่","ต้มข่าไก่","ต้มยำกุ้ง","ทอดมัน","ปอเปี๊ยะทอด","ผักบุ้งไฟแดง","ผัดไทย",
-  "ผัดกะเพรา","ผัดซีอิ๊ว","ผัดฟักทอง","ผัดมะเขือยาว","ผัดหอยลาย","ฝอยทอง","พะแนง","ยำถั่วพู","ยำวุ้นเส้น","ลาบหมู","สังขยาฟักทอง","สาคูไส้หมู","ส้มตำ","หมูปิ้ง","หมูสะเต๊ะ","ห่อหมก"];
-// typical recipe allergens (for flagging risky mix-ups only)
-const PEANUT=new Set(["masaman","padthai","satay","yum_tua_ploo","somtam"]);
-const SHELL=new Set(["river_prawn","shrimp_ob_woonsen","kao_pad_shrimp","tom_yum_kung","pad_hoi_lai","kao_klook_kapi","yum_woonsen","padthai","somtam","yum_tua_ploo","orange_curry"]);
-const lost=(a,b)=>{ const r=[]; if(PEANUT.has(a)&&!PEANUT.has(b)) r.push("ถั่วลิสง"); if(SHELL.has(a)&&!SHELL.has(b)) r.push("กุ้ง"); return r; };
-const SEQ=["#F3F3FA","#DADAF0","#B5B5DD","#9090C8","#6868AC","#3E3E7A"]; // one hue, light to dark
-const cv=$("#cmCanvas");
-if(cv) fetch("cm48.json").then(r=>r.json()).then(({names,m})=>{
-  const ctx=cv.getContext("2d"), N=48, C=10; let hov=null;
-  const draw=()=>{ ctx.clearRect(0,0,480,480);
-    for(let i=0;i<N;i++) for(let j=0;j<N;j++){ ctx.fillStyle=SEQ[Math.min(5,m[i][j])]; ctx.fillRect(j*C,i*C,C-1,C-1); }
-    for(let i=0;i<N;i++) for(let j=0;j<N;j++) if(i!==j&&m[i][j]&&lost(names[i],names[j]).length){ ctx.strokeStyle="#E5484D"; ctx.lineWidth=2; ctx.strokeRect(j*C+.5,i*C+.5,C-2,C-2); }
-    if(hov){ ctx.fillStyle="rgba(250,172,30,.16)"; ctx.fillRect(0,hov[0]*C,480,C); ctx.fillRect(hov[1]*C,0,C,480); ctx.strokeStyle="#17172E"; ctx.lineWidth=2; ctx.strokeRect(hov[1]*C,hov[0]*C,C-1,C-1); } };
-  draw();
-  const tip=$("#cmTip"), heat=cv.parentElement;
-  const move=e=>{ const r=cv.getBoundingClientRect(), x=(e.touches?e.touches[0].clientX:e.clientX)-r.left, y=(e.touches?e.touches[0].clientY:e.clientY)-r.top;
-    const j=Math.floor(x/r.width*N), i=Math.floor(y/r.height*N); if(i<0||j<0||i>=N||j>=N){ hov=null; tip.hidden=true; draw(); return; }
-    hov=[i,j]; draw(); const v=m[i][j], ls=lost(names[i],names[j]);
-    tip.innerHTML=i===j?`<b>${TH[i]}</b><br>ทายถูก ${v} จาก 5 รูป`:`ของจริง <b>${TH[i]}</b><br>โมเดลทายเป็น ${TH[j]} ${v} รูป${ls.length?`<br>ถ้าเชื่อรูปอย่างเดียว จะพลาดเรื่อง${ls.join(" และ ")}`:""}`;
-    tip.hidden=false; const hr=heat.getBoundingClientRect(); let tx=x+(r.left-hr.left)+14, ty=y+(r.top-hr.top)+14; if(tx>hr.width-230) tx-=250; tip.style.left=tx+"px"; tip.style.top=ty+"px"; };
-  cv.addEventListener("mousemove",move); cv.addEventListener("touchstart",move,{passive:true});
-  cv.addEventListener("mouseleave",()=>{ hov=null; tip.hidden=true; draw(); });
-  // legend under the heatmap
-  heat.insertAdjacentHTML("afterend",`<div class="hleg" style="display:flex;align-items:center;gap:6px;margin-top:8px;font-size:12px;color:var(--muted);flex-wrap:wrap"><span>จำนวนรูป 0</span>${SEQ.map(c=>`<i style="width:14px;height:10px;border-radius:2px;background:${c}"></i>`).join("")}<span>5</span><i style="width:12px;height:12px;border:2px solid #E5484D;border-radius:2px;margin-left:12px"></i><span>ทายผิดแบบที่อาจพลาดเรื่องแพ้</span></div>`);
-  // per-class recall: the hardest six
-  const rec=names.map((n,i)=>({i,r:m[i][i]/5})); const full=rec.filter(x=>x.r===1).length;
-  const hard=[...rec].sort((a,b)=>a.r-b.r||a.i-b.i).slice(0,6);
-  $("#rBars").innerHTML=`<p class="allok">ทายถูกครบ 5 จาก 5 รูป ${full} เมนู ส่วนที่ยากที่สุดคือ</p>`+hard.map(x=>`<div class="rbar lo"><span title="${TH[x.i]}">${TH[x.i]}</span><b><i data-w="${x.r*100}"></i></b><em>${Math.round(x.r*100)}%</em></div>`).join("");
-  onView($("#rBars"),()=>$$("#rBars i").forEach(b=>b.style.width=b.dataset.w+"%"),{t:.3});
-  // top mix-ups, risky ones flagged
-  const cf=[]; for(let i=0;i<N;i++) for(let j=0;j<N;j++) if(i!==j&&m[i][j]) cf.push({i,j,v:m[i][j],ls:lost(names[i],names[j])});
-  cf.sort((a,b)=>b.v-a.v||b.ls.length-a.ls.length);
-  const pick=[...cf.filter(c=>c.v>=2).slice(0,3),...cf.filter(c=>c.ls.length&&c.v<2).slice(0,3)];
-  $("#confs").innerHTML=pick.map(c=>`<li class="${c.ls.length?"al":""}"><span><b>${TH[c.i]}</b> ทายเป็น ${TH[c.j]}${c.ls.length?` <span class="flag">เสี่ยง${c.ls.join(" ")}</span>`:""}</span><em>${c.v} รูป</em></li>`).join("");
-}).catch(()=>{});
+// ---------- AI 3: real test, AI guesses allergens from the dish name (menu x allergen map) ----------
+const AL_TH=["หมู","เนื้อวัว","ถั่วลิสง","กุ้งหอยปู","ปลา","นม","แป้งสาลี","ถั่วเหลือง","ไข่","งา","เผ็ด","คาเฟอีน","ซัลไฟต์"];
+const AL_S=["หมู","วัว","ถั่ว","กุ้ง","ปลา","นม","แป้ง","ถ.ห","ไข่","งา","เผ็ด","กฟ","ซฟ"];
+const OC={TP:"#6868AC",FP:"#FAAC1E",FN:"#E5484D",TN:"#E9E9F4",SAFE:"#22A06B"};
+const algC=$("#algCanvas");
+if(algC) fetch("alg.json?v=1").then(r=>r.json()).then(D=>{
+  const rows=D.rows, N=rows.length; let fixed=false, reveal=0, hov=null, lay=null;
+  const out=(t,p)=>t!=="0"?(p!=="0"?"TP":"FN"):(p!=="0"?"FP":"TN");
+  const cnt={TP:0,FP:0,FN:0,TN:0}, per=AL_TH.map(()=>({TP:0,FN:0})), miss=[];
+  rows.forEach(r=>{ for(let k=0;k<13;k++){ const o=out(r[3][k],r[4][k]); cnt[o]++; if(o==="TP"||o==="FN") per[k][o]++; if(o==="FN") miss.push([r,k]); } });
+  const rec=cnt.TP/(cnt.TP+cnt.FN), pre=cnt.TP/(cnt.TP+cnt.FP), acc=(cnt.TP+cnt.TN)/(N*13), pct=x=>(x*100).toFixed(1)+"%";
+  $("#algSub").textContent=`ให้ Claude ทายสารก่อภูมิแพ้และข้อจำกัด 13 ชนิด ของเมนูจริง ${N} จาน โดยเห็นแค่ชื่อจาน ร้าน และหมวด ไม่เห็นเฉลย แล้วเทียบกับฐานข้อมูลเมนู v3 รวม ${(N*13).toLocaleString()} ช่อง นับ "อาจมีปน" เป็นมีด้วย`;
+  $("#algFormula").textContent=`Recall = TP ÷ (TP + FN) = ${cnt.TP} ÷ ${cnt.TP+cnt.FN} = ${pct(rec)} ส่วน ${cnt.FN} ช่องที่หลุด แอปจับได้จากฐานข้อมูลเมนู เลยเหลือ 0 ก่อนถึงมือคุณ`;
+  $("#algBars").innerHTML=per.map((p,k)=>{ const t=p.TP+p.FN, r=t?p.TP/t:1; return `<div class="rbar${r<.9?" lo":""}"><span title="${AL_TH[k]}">${AL_TH[k]}</span><b><i data-w="${(r*100).toFixed(1)}"></i></b><em>${Math.round(r*100)}%</em></div>`; }).join("");
+  const byDish=new Map(); miss.forEach(([r,k])=>{ const e=byDish.get(r[0])||{r,ks:[]}; e.ks.push(AL_TH[k]); byDish.set(r[0],e); });
+  const ml=[...byDish.values()].sort((a,b)=>b.ks.length-a.ks.length).slice(0,6);
+  $("#algMiss").innerHTML=ml.map(e=>`<li class="al"><span><b>${e.r[2]}</b> <span class="flag">${e.ks.join(" ")}</span></span><em>${D.shops[e.r[1]]}</em></li>`).join("")+(byDish.size>6?`<li><span>และอีก ${byDish.size-6} จาน ชี้ที่ช่องแดงในตารางเพื่อดู</span></li>`:"");
+  // one panel per shop: 13 allergen rows x dish columns, wrapping into lines like one long matrix
+  const shopsOrder=[...new Set(rows.map(r=>r[1]))];
+  function layout(){ const W=algC.parentElement.clientWidth, cs=W<520?7:W<900?8:10, LW=W<520?28:40, HEAD=18, GAP=16;
+    const segs=[]; let x=LW, y=0; const lineH=HEAD+13*cs, lines=[0];
+    shopsOrder.forEach(si=>{ const list=rows.map((r,i)=>i).filter(i=>rows[i][1]===si);
+      while(list.length){ let room=Math.floor((W-x)/cs); if(room<6){ x=LW; y+=lineH+GAP; lines.push(y); room=Math.floor((W-x)/cs); }
+        const take=list.splice(0,room); segs.push({si,x,y,idx:take}); x+=take.length*cs+8; } });
+    return {W,H:y+lineH,cs,LW,HEAD,segs,lines}; }
+  const ctx=algC.getContext("2d");
+  function draw(){ const L=lay, dpr=Math.min(2,devicePixelRatio||1);
+    if(algC.width!==L.W*dpr||algC.height!==L.H*dpr){ algC.width=L.W*dpr; algC.height=L.H*dpr; algC.style.width=L.W+"px"; algC.style.height=L.H+"px"; }
+    ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,L.W,L.H); ctx.textBaseline="middle";
+    L.lines.forEach(y=>{ ctx.fillStyle="#5B5B78"; ctx.font=`600 ${L.cs<9?8:10}px Anuphan,sans-serif`; ctx.textAlign="right";
+      AL_S.forEach((a,k)=>ctx.fillText(a,L.LW-5,y+L.HEAD+k*L.cs+L.cs/2)); });
+    let shown=0; const lim=reveal*N;
+    L.segs.forEach(sg=>{ ctx.textAlign="left"; ctx.fillStyle="#17172E"; ctx.font="700 11px Anuphan,sans-serif";
+      const nm=D.shops[sg.si], fitN=Math.floor(sg.idx.length*L.cs/9); if(fitN>=4) ctx.fillText(nm.length>fitN?nm.slice(0,fitN)+"…":nm,sg.x,sg.y+8);
+      sg.idx.forEach((ri,j)=>{ if(shown++>lim) return; const r=rows[ri];
+        for(let k=0;k<13;k++){ const o=out(r[3][k],r[4][k]); ctx.fillStyle=fixed&&o==="FN"?OC.SAFE:OC[o];
+          ctx.fillRect(sg.x+j*L.cs,sg.y+L.HEAD+k*L.cs,L.cs-1,L.cs-1); } }); });
+    if(hov){ ctx.strokeStyle="#17172E"; ctx.lineWidth=2; ctx.strokeRect(hov.x-.5,hov.y-.5,L.cs,L.cs); } }
+  function hit(mx,my){ for(const sg of lay.segs){ const j=Math.floor((mx-sg.x)/lay.cs), k=Math.floor((my-sg.y-lay.HEAD)/lay.cs);
+      if(j>=0&&j<sg.idx.length&&k>=0&&k<13) return {r:rows[sg.idx[j]],k,x:sg.x+j*lay.cs,y:sg.y+lay.HEAD+k*lay.cs}; } return null; }
+  const tip=$("#algTip"), box=algC.closest(".algmap");
+  const word=v=>v==="2"?"มี":v==="1"?"อาจมีปน":"ไม่มี";
+  const move=e=>{ const p=e.touches?e.touches[0]:e, rc=algC.getBoundingClientRect(); const h=hit(p.clientX-rc.left,p.clientY-rc.top);
+    hov=h; draw(); if(!h){ tip.hidden=true; return; }
+    const o=out(h.r[3][h.k],h.r[4][h.k]);
+    const res={TP:"AI จับได้",FP:"AI เตือนเกิน ปลอดภัยไว้ก่อน",FN:fixed?"AI หลุด แต่ฐานข้อมูลจับได้":"AI หลุด",TN:"ถูกว่าไม่มี"}[o];
+    tip.innerHTML=`<b>${h.r[2]}</b><br>${D.shops[h.r[1]]}<br>${AL_TH[h.k]}: ฐานข้อมูลว่า${word(h.r[3][h.k])} AI ทายว่า${word(h.r[4][h.k])}<br><b>${res}</b>`;
+    tip.hidden=false; const br=box.getBoundingClientRect(); let tx=p.clientX-br.left+14, ty=p.clientY-br.top+14; if(tx>br.width-240) tx-=260; tip.style.left=tx+"px"; tip.style.top=ty+"px"; };
+  algC.addEventListener("mousemove",move); algC.addEventListener("touchstart",move,{passive:true}); algC.addEventListener("mouseleave",()=>{ hov=null; tip.hidden=true; draw(); });
+  lay=layout(); draw(); new ResizeObserver(()=>{ lay=layout(); draw(); }).observe(algC.parentElement);
+  $("#algLegend").innerHTML=`<span class="lg"><i style="background:${OC.TP}"></i>จับได้ ${cnt.TP}</span><span class="lg"><i style="background:${OC.FP}"></i>เตือนเกิน ${cnt.FP}</span><span class="lg"><i id="lgFN" style="background:${OC.FN}"></i><span id="lgFNt">หลุด ${cnt.FN}</span></span><span class="lg"><i style="background:${OC.TN};outline:1px solid #D5D5E6"></i>ถูกว่าไม่มี ${cnt.TN.toLocaleString()}</span>`+
+    `<span class="seg2" role="group" aria-label="มุมมอง"><button data-fix="0" aria-pressed="true">AI อย่างเดียว</button><button data-fix="1" aria-pressed="false">AI + ตรวจซ้ำ</button></span>`;
+  const setFix=v=>{ fixed=v; $$("[data-fix]").forEach(b=>b.setAttribute("aria-pressed",String((b.dataset.fix==="1")===v))); $("#fnCell").classList.toggle("fixed",v);
+    $("#lgFN").style.background=v?OC.SAFE:OC.FN; $("#lgFNt").textContent=v?`ฐานข้อมูลจับได้ ${cnt.FN}`:`หลุด ${cnt.FN}`; draw(); };
+  $$("[data-fix]").forEach(b=>b.onclick=()=>setFix(b.dataset.fix==="1"));
+  onView($("#alg"),()=>{ countUp($("#kRec"),rec*100,1300,1,"%"); countUp($("#kPre"),pre*100,1300,1,"%"); countUp($("#kAcc"),acc*100,1300,1,"%"); countUp($("#kRec2"),100,1300,0,"%");
+    ["TP","FP","FN","TN"].forEach(k=>countUp($("#c"+k),cnt[k],1300));
+    const t0=performance.now(); const f=now=>{ reveal=Math.min(1,(now-t0)/(REDUCE?1:1600)); draw(); if(reveal<1) requestAnimationFrame(f); else setTimeout(()=>setFix(true),2200); }; requestAnimationFrame(f);
+    $$("#algBars i").forEach(b=>b.style.width=b.dataset.w+"%"); },{t:.2});
+}).catch(e=>console.warn(e));
 
 // ---------- bits that rise into place ----------
 onView($("#layers"),()=>$("#layers").classList.add("play"));

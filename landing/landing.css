@@ -47,7 +47,7 @@ h3{font-size:clamp(21px,2.2vw,26px)}
 
 
 /* ===== header + lunch clock rail ===== */
-.top{position:sticky;top:0;z-index:50;background:rgba(246,246,251,.9);backdrop-filter:saturate(1.4) blur(14px);-webkit-backdrop-filter:saturate(1.4) blur(14px)}
+.top{position:sticky;top:0;z-index:50;background:#F6F6FB;box-shadow:0 1px 0 var(--line)}
 .topin{height:var(--navh);display:flex;align-items:center;gap:18px;max-width:1160px;margin:0 auto;padding:0 24px}
 .brand{display:inline-flex;align-items:center;gap:10px;text-decoration:none;font-size:20px}
 .logo{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--peri)}
@@ -88,6 +88,8 @@ h3{font-size:clamp(21px,2.2vw,26px)}
 /* the app paints its own peri header, so give it the status-bar room */
 .iphone .vid,.iphone .ifr,.iphone>.scr>img{position:absolute;left:0;right:0;bottom:0;top:40px;width:100%;height:calc(100% - 40px);object-fit:cover;object-position:top;background:var(--peri)}
 .iphone .vid{transition:opacity .35s ease}
+.iphone .scr{transform:translateZ(0)}
+.dbtable:not(.vis) .scan{animation-play-state:paused}
 .iphone .vid.fade{opacity:0}
 
 /* ===== hero ===== */
@@ -360,9 +362,10 @@ h3{font-size:clamp(21px,2.2vw,26px)}
 .netlegend b{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;background:var(--peri);color:#fff}
 .netlegend li:nth-child(4) b,.netlegend li:nth-child(5) b{background:var(--green)}
 /* svg pieces */
-.nE{stroke:#8C8CD0;stroke-width:1;opacity:.07;transition:opacity .5s,stroke .5s}
+.nE{fill:none;stroke:#8C8CD0;stroke-width:1.1;stroke-linecap:round;opacity:.08;transition:opacity .5s,stroke .5s}
 .nE.on{opacity:.32}
-.nE.pick{stroke:var(--candle);stroke-width:2.5;opacity:.95}
+.nE.pick{stroke:var(--candle);stroke-width:2.6;opacity:.95;stroke-dasharray:6 7;animation:flow 1.2s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-26}}
 .nDot{fill:#4A4A7E;transition:fill .4s,opacity .4s}
 .nDot.on{fill:var(--candle)}
 .nDot.off{opacity:.45}
@@ -438,6 +441,21 @@ h3{font-size:clamp(21px,2.2vw,26px)}
 .insight{display:flex;gap:10px;align-items:flex-start;margin-top:16px;background:var(--soft);color:#5A3A00;border-radius:14px;padding:12px 14px;font-size:14.5px;line-height:1.55}
 .insight .ic{color:var(--warn);margin-top:3px}
 .allok{margin-top:4px;font-size:12.5px;color:var(--muted)}
+.metrics{grid-template-columns:1fr}
+.alggrid{display:grid;grid-template-columns:1fr;gap:26px;margin-top:20px}
+.algside{display:grid;grid-template-columns:1.05fr 1fr 1fr;gap:28px;align-items:start}
+.algmap{position:relative;min-width:0}
+.algscroll{width:100%}
+.algscroll canvas{display:block;cursor:crosshair}
+.alglegend{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin-top:14px;font-size:13px;color:var(--muted);font-weight:600}
+.alglegend .lg{display:inline-flex;align-items:center;gap:6px}
+.alglegend .lg i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.seg2{display:inline-flex;background:var(--tint);border-radius:12px;padding:4px;margin-left:auto}
+.seg2 button{height:32px;padding:0 12px;border-radius:9px;font-size:13px;font-weight:600;color:var(--muted)}
+.seg2 button[aria-pressed=true]{background:var(--peri);color:#fff}
+.algside h4{font-size:14px;margin:0 0 10px}
+.algside .cm2{margin-top:0}
+
 .ai+.try{padding-top:96px}
 
 /* ===== try ===== */
@@ -618,6 +636,7 @@ h3{font-size:clamp(21px,2.2vw,26px)}
   .shopbtns{grid-column:1;grid-row:auto;max-width:none}
   .pk{grid-template-columns:repeat(2,1fr);row-gap:28px}
   .metrics{grid-template-columns:1fr}
+  .algside{grid-template-columns:1fr 1fr}
   .mtop{grid-template-columns:1fr}
   .netlegend{grid-template-columns:repeat(3,1fr)}
   .safegrid,.pgrid{grid-template-columns:1fr}
@@ -698,7 +717,8 @@ h3{font-size:clamp(21px,2.2vw,26px)}
   .netlegend{grid-template-columns:1fr 1fr}
   .mcard{padding:18px}
   .mtop .kpis4{grid-template-columns:repeat(2,1fr)}
-  .cmgrid{grid-template-columns:1fr}
+  .cmgrid,.alggrid,.algside{grid-template-columns:1fr}
+  .seg2{margin-left:0}
   .heat{padding:0 0 20px 18px}
   .rules{grid-template-columns:1fr}
   .stairs{grid-template-columns:repeat(2,1fr);height:auto;align-items:stretch}
