@@ -177,7 +177,7 @@ function flyToCart(fromEl){ if(reduceMotion||!fromEl) return; const cb=document.
 // ---------- router ----------
 function route(){ const h=location.hash.replace("#",""); document.title=h==="shop"?"KinHorNee Shop Screen":"KinHorNee Demo";
   killMap(); document.querySelectorAll(".sheetbg,.toast,.lockov,.mapfullbg").forEach(x=>x.remove());
-  if(h==="student") Student(); else if(h==="shop") Shop(); else if(h==="demo") Demo(); else Launcher(); }
+  if(h==="student") Student(); else if(h==="shop") Shop(); else if(h==="map") MapOnly(); else if(h==="demo") Demo(); else Launcher(); }
 addEventListener("hashchange",route);
 
 // full screen for the web version (phones use Add to Home Screen, laptops and the shop TV use this)
@@ -374,11 +374,14 @@ function tabbar(on){ const T=[["home","home",L("หน้าหลัก","Home"
 function bindTabs(){ phone().querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{ const k=b.dataset.tab;
   if(k==="home") go(Home); else if(k==="map") openFullMap(); else if(k==="orders"){ if(S.orderId) watchMine(); else toast(L("ยังไม่มีออเดอร์ที่กำลังทำ","No active order yet")); } else MeSheet(); }); }
 const mapCanteens=()=>CANTEENS.map(c=>({id:c.id,name:N(c),short:L(c.short,c.shortEn||c.short),ll:c.ll,q:c.q}));
-function openFullMap(){ const bg=document.createElement("div"); bg.className="mapfullbg"; bg.innerHTML=`<div class="mapbox full" id="mapfs"><button class="mapbtn" id="mapclose">${ic("x",15)}${L("ปิดแผนที่","Close map")}</button>
+// #map: the 3D map on its own, for the landing page's "try the map" box
+function MapOnly(){ rerender=MapOnly; document.title="KinHorNee 3D Map"; app.innerHTML=""; openFullMap(true); }
+function openFullMap(solo){ const bg=document.createElement("div"); bg.className="mapfullbg"; bg.innerHTML=`<div class="mapbox full" id="mapfs"><button class="mapbtn" id="mapclose">${ic("x",15)}${L("ปิดแผนที่","Close map")}</button>
   <div class="maplegend"><span class="tube" style="--c:var(--green)"><i></i>${L("0 ถึง 5","0 to 5")}</span><span class="tube" style="--c:var(--yellow)"><i></i>${L("6 ถึง 11","6 to 11")}</span><span class="tube" style="--c:var(--red)"><i></i>${L("12 คิวขึ้นไป","12+ queue")}</span><span>${L("แผนที่ © OpenStreetMap","Map © OpenStreetMap")}</span></div></div>`;
+  if(solo){ bg.querySelector("#mapclose").remove(); bg.style.animation="none"; }
   document.body.appendChild(bg); let fm=null;
   getMapData().then(d=>{ if(!d||!window.KMap||!document.body.contains(bg)) return; fm=KMap(bg.querySelector("#mapfs"),d,mapCanteens(),{route:true,onSelect:c=>{ fm.focus(c.id,330); const cc=CANTEENS.find(x=>x.id===c.id); toast(`${N(cc)} ${L(`คิว ${cc.q}`,`queue ${cc.q}`)}`); }}); });
-  bg.querySelector("#mapclose").onclick=()=>{ fm&&fm.stop(); bg.classList.add("out"); setTimeout(()=>bg.remove(),220); }; }
+  const cb=bg.querySelector("#mapclose"); if(cb) cb.onclick=()=>{ fm&&fm.stop(); bg.classList.add("out"); setTimeout(()=>bg.remove(),220); }; }
 function MeSheet(){ sheet(`<div style="display:flex;align-items:center;gap:12px"><img class="av" src="img/ryan.jpg?v=3" alt="" style="width:56px;height:56px"><div><h2>${L("ไรอั้น","Ryan")}</h2><div class="sm">${L(ME.faculty,ME.facultyEn)}</div></div></div>
   <div class="lbl">${L("ภาษา","Language")}</div><div>${langSeg(false)}</div>
   <div class="lbl">${L("ของที่แพ้","Allergies")}</div><div class="chips"><span class="tag bad">${ic("alert",13)}${L("ถั่วลิสง","Peanuts")}</span></div>
