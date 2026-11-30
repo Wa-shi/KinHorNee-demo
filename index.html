@@ -720,6 +720,20 @@ html,body{min-height:100%;background:var(--bg)}
 .pphone{position:relative;justify-content:flex-start}.pphone .plab{position:absolute;bottom:0;left:50%;transform:translateX(-50%);white-space:nowrap}
 .plab{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;opacity:.75}
 .pres.noshop .pshop{display:none}
+.bezel{position:relative}
+.boot{position:absolute;inset:0;z-index:3;background:#000;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:#fff;transition:background .45s,opacity .45s}
+.pres.intro .boot{display:flex}
+.boot .blogo{display:grid;place-items:center;width:104px;height:104px;border-radius:30px;background:#6868AC;box-shadow:0 10px 0 #4A4A8C;opacity:0;transform:scale(.6)}
+.boot b{font-size:26px;letter-spacing:.01em;opacity:0;transform:translateY(8px)}
+.boot.on{background:linear-gradient(170deg,#7C7CC0,#4B4B8E)}
+.boot.on .blogo{animation:bootpop .6s cubic-bezier(.3,1.5,.5,1) .1s forwards}
+.boot.on b{animation:bootup .5s ease .35s forwards}
+.boot.gone{opacity:0;pointer-events:none}
+@keyframes bootpop{to{opacity:1;transform:none}}
+@keyframes bootup{to{opacity:1;transform:none}}
+.handfx{position:fixed;z-index:20;pointer-events:none;will-change:transform}
+.handfx img{display:block;width:100%;height:100%}
+.pres.intro .bezel{box-shadow:none}
 @media (max-width:700px){.psub{display:none}}
 /* closing song control */
 .music{position:fixed;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 92px);z-index:88;display:flex;gap:6px;padding:5px;border-radius:99px;background:rgba(23,23,46,.82);box-shadow:0 10px 24px -12px rgba(0,0,0,.6)}
@@ -739,6 +753,6 @@ html,body,*{scrollbar-width:none;-ms-overflow-style:none}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 <script src="map.js?v=13"></script>
-<script src="app.js?v=16"></script>
+<script src="app.js?v=17"></script>
 
 </html>

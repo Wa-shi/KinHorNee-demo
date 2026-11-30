@@ -846,17 +846,57 @@ function Demo(){
       <div class="pbtns"><button class="pbtn" id="tshop" aria-pressed="${showShop}">${ic("tv",18)}<span>${showShop?L("ซ่อนจอร้าน","Hide shop screen"):L("แสดงจอร้าน","Show shop screen")}</span></button>
       <button class="pbtn" id="preload">${ic("reset",18)}${L("เริ่มเดโมใหม่","Restart demo")}</button>
       ${typeof fsBtn==="function"?fsBtn("pbtn"):""}</div></header>
-    <div class="pstage"><div class="pphone" id="pphone"><div class="bezel"><iframe id="fphone" title="${L("มือถือนิสิต","Student phone")}" data-src="${base}#student"></iframe></div><div class="plab">${ic("phone",16)}${L("มือถือนิสิต","Student phone")}</div></div>
+    <div class="pstage"><div class="pphone" id="pphone"><div class="bezel"><iframe id="fphone" title="${L("มือถือนิสิต","Student phone")}" data-src="${base}#student"></iframe><div class="boot" id="boot" aria-hidden="true"><span class="blogo">${LOGO(56)}</span><b>${L("กินหอนี้","KinHorNee")}</b></div></div><div class="plab">${ic("phone",16)}${L("มือถือนิสิต","Student phone")}</div></div>
       <div class="pshop" id="pshop"><div class="tv"><iframe id="fshop" title="${L("จอร้าน","Shop screen")}" data-src="${base}#shop"></iframe></div><div class="plab">${ic("tv",16)}${L("จอร้าน 24 นิ้ว ร้านยินดี","Yin Dee 24-inch shop screen")}</div></div></div></div>`;
   const fit=()=>{ const st=document.querySelector(".pstage"); if(!st) return; const H=st.clientHeight-40, W=st.clientWidth;
     const ps=Math.min(1,H/844); const ph=document.getElementById("pphone"); ph.style.setProperty("--s",ps); ph.style.width=(410*ps+4)+"px"; ph.style.height=(864*ps+34)+"px";
     const sw=Math.max(200,W-(410*ps+4)-76), VW=1440, ss=Math.min(1,sw/VW), vh=Math.round((H+10)/ss); const sh=document.getElementById("pshop"); sh.style.setProperty("--s",ss); sh.style.width=(VW*ss)+"px"; sh.style.height=(vh*ss+30)+"px"; const tv=sh.querySelector(".tv"), fr=sh.querySelector("iframe"); tv.style.width=VW+"px"; tv.style.height=vh+"px"; fr.style.width=VW+"px"; fr.style.height=vh+"px"; };
   fit(); addEventListener("resize",fit);
   const fp=document.getElementById("fphone"), fs=document.getElementById("fshop");
+  const intro=!/[?&]nointro/.test(location.search);
+  if(intro) handIntro(fp);
   resetDemo().then(()=>{ fp.src=fp.dataset.src; fs.src=fs.dataset.src; });
   document.getElementById("tshop").onclick=e=>{ showShop=!showShop; try{ localStorage.setItem("khn-demo-shop",showShop?"1":"0"); }catch(x){} const p=document.querySelector(".pres"); p.classList.toggle("noshop",!showShop); const b=e.currentTarget; b.setAttribute("aria-pressed",showShop); b.querySelector("span").textContent=showShop?L("ซ่อนจอร้าน","Hide shop screen"):L("แสดงจอร้าน","Show shop screen"); bump(b); setTimeout(fit,10); };
-  document.getElementById("preload").onclick=async e=>{ const b=e.currentTarget; b.disabled=true; await resetDemo(); fp.src="about:blank"; fs.src="about:blank"; setTimeout(()=>{ fp.src=fp.dataset.src; fs.src=fs.dataset.src; b.disabled=false; },80); };
+  document.getElementById("preload").onclick=async e=>{ const b=e.currentTarget; b.disabled=true; await resetDemo(); fp.src="about:blank"; fs.src="about:blank"; if(intro) handIntro(fp); setTimeout(()=>{ fp.src=fp.dataset.src; fs.src=fs.dataset.src; b.disabled=false; },80); };
 }
+
+// ---------- presenter intro: a hand raises the phone in from the right, the screen boots, then the hand lets go ----------
+// img/hand.webp is 1024x1536 with the screen cut out at x 333..721, y 244..1067, so the live iframe shows through the photo.
+const HAND={w:1024,h:1536,sx:333,sy:244,sw:388,sh:823,px:770,py:1536};
+let introRun=0;
+async function handIntro(fp){ const run=++introRun, alive=()=>run===introRun&&document.body.contains(fp);
+  const pres=document.querySelector(".pres"), pp=document.getElementById("pphone"), bz=pp.querySelector(".bezel"), boot=document.getElementById("boot"), sh=document.getElementById("pshop"), top=document.querySelector(".ptop");
+  document.querySelectorAll(".handfx").forEach(x=>x.remove()); pp.getAnimations().forEach(a=>a.cancel());
+  boot.className="boot"; pres.classList.add("intro");
+  const img=new Image(); img.src="img/hand.webp?v=1"; img.alt="";
+  try{ await Promise.race([img.decode(),new Promise((_,j)=>setTimeout(j,2500))]); }catch(e){ pres.classList.remove("intro"); boot.classList.add("gone"); return; }
+  if(!alive()) return;
+  // line the photo's screen up with the real screen inside the bezel
+  const r=bz.getBoundingClientRect(), s=r.width/410, b=10*s, iw=r.width-2*b, ih=r.height-2*b, kx=iw/HAND.sw, ky=ih/HAND.sh;
+  const hf=document.createElement("div"); hf.className="handfx"; hf.appendChild(img);
+  const L0=r.left+b-HAND.sx*kx, T0=r.top+b-HAND.sy*ky;
+  Object.assign(hf.style,{left:L0+"px",top:T0+"px",width:HAND.w*kx+"px",height:HAND.h*ky+"px"}); pres.appendChild(hf);
+  // both layers turn around the wrist, so they move as one object
+  const P={x:L0+HAND.px*kx,y:T0+HAND.py*ky}, pr=pp.getBoundingClientRect();
+  hf.style.transformOrigin=`${HAND.px*kx}px ${HAND.py*ky}px`; pp.style.transformOrigin=`${P.x-pr.left}px ${P.y-pr.top}px`;
+  const rise=[{transform:"translate(62vw,58vh) rotate(26deg)"},{transform:"translate(-.6vw,-1.4vh) rotate(-1.6deg)",offset:.72},{transform:"none"}];
+  const opt={duration:1350,easing:"cubic-bezier(.2,.85,.25,1)",fill:"both"};
+  const anims=[hf.animate(rise,opt),pp.animate(rise,opt)];
+  sh&&anims.push(sh.animate([{opacity:0,transform:"translateX(40px)"},{opacity:1,transform:"none"}],{duration:650,delay:2700,easing:"cubic-bezier(.2,.8,.2,1)",fill:"both"}));
+  top&&anims.push(top.animate([{opacity:0},{opacity:1}],{duration:500,delay:2600,fill:"both"}));
+  const skip=()=>{ anims.forEach(a=>{ try{ a.finish(); }catch(e){} }); finish(); };
+  let done=false;
+  const finish=()=>{ if(done) return; done=true; removeEventListener("keydown",skip); pres.removeEventListener("pointerdown",skip);
+    boot.classList.add("gone"); pres.classList.remove("intro"); hf.remove(); pp.getAnimations().forEach(a=>a.cancel()); pp.style.transformOrigin=""; };
+  addEventListener("keydown",skip,{once:true}); pres.addEventListener("pointerdown",skip,{once:true});
+  await anims[0].finished.catch(()=>{}); if(!alive()||done) return;
+  boot.classList.add("on"); // screen wakes: logo
+  const loaded=new Promise(res=>{ if(fp.contentDocument&&fp.contentDocument.readyState==="complete"&&fp.src!=="about:blank"&&fp.contentDocument.body&&fp.contentDocument.body.childElementCount) res(); else fp.addEventListener("load",res,{once:true}); setTimeout(res,5000); });
+  await Promise.all([loaded,new Promise(r=>setTimeout(r,900))]); if(!alive()||done) return;
+  boot.classList.add("gone"); // the app appears
+  await new Promise(r=>setTimeout(r,650)); if(!alive()||done) return;
+  const off=hf.animate([{transform:"none",opacity:1},{transform:"translate(22%,38%) rotate(9deg)",opacity:0}],{duration:900,easing:"cubic-bezier(.5,0,.75,0)",fill:"both"});
+  anims.push(off); await off.finished.catch(()=>{}); finish(); }
 
 // ================= SHOP DISPLAY =================
 let unsubShop=null, unsubShopStock=null, seen=new Set(), soundOn=false, firstLoad=true;
