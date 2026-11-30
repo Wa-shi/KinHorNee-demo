@@ -133,15 +133,30 @@ const steps=$$(".step"), sv=$("#stageVid"), sbTime=$("#sbTime"), tv=$("#stageTv"
 let curClip="login", clipTok=0, front=sv;
 // two stacked videos: the next clip loads behind the current one and only shows once it can play, so there is never a blank frame
 const sv2=sv&&sv.cloneNode(); if(sv2){ sv2.id="stageVid2"; sv2.removeAttribute("src"); sv2.removeAttribute("poster"); sv2.preload="auto"; sv2.classList.add("fade"); sv.after(sv2); }
+// every stage clip is fetched once, in step order, as soon as the section is near, so a switch never waits on the network
+const CLIPS=[...new Set(steps.map(s=>s.dataset.clip))], blob={}, clipUrl=n=>blob[n]||`vid/${n}.mp4?v=2`;
+let warmed=false;
+async function warmClips(){ if(warmed) return; warmed=true;
+  CLIPS.forEach(n=>{ const im=new Image(); im.src=`vid/${n}.jpg?v=2`; });
+  for(const n of CLIPS){ try{ const r=await fetch(`vid/${n}.mp4?v=2`); if(r.ok) blob[n]=URL.createObjectURL(await r.blob()); }catch(e){} } }
 function showClip(name){ if(!sv||name===curClip) return; curClip=name; const tok=++clipTok, back=front===sv?sv2:sv, old=front;
-  back.poster=`vid/${name}.jpg?v=2`; back.src=`vid/${name}.mp4?v=2`;
-  const go=()=>{ if(tok!==clipTok) return; back.currentTime=0; back.play().catch(()=>{}); back.classList.remove("fade"); old.classList.add("fade"); front=back; setTimeout(()=>{ if(front!==old) old.pause(); },400); };
-  if(back.readyState>=3) go(); else back.addEventListener("canplay",go,{once:true}); }
+  back.poster=`vid/${name}.jpg?v=2`; back.src=clipUrl(name);
+  let done=false;
+  const go=()=>{ if(done||tok!==clipTok) return; done=true; back.currentTime=0; back.play().catch(()=>{}); back.classList.remove("fade"); old.classList.add("fade"); front=back; setTimeout(()=>{ if(front!==old) old.pause(); },400); };
+  if(back.readyState>=3) go(); else { back.addEventListener("canplay",go,{once:true}); setTimeout(go,350); } }
+// the step nearest the middle of the screen, used after scrolling stops in case a fast scroll skipped one
+function syncStage(){ if(NARROW()) return; const mid=innerHeight/2; let best=null, bd=1e9;
+  steps.forEach(s=>{ const r=s.getBoundingClientRect(); if(r.bottom<0||r.top>innerHeight) return; const d=r.top<=mid&&r.bottom>=mid?0:Math.min(Math.abs(r.top-mid),Math.abs(r.bottom-mid)); if(d<bd){ bd=d; best=s; } });
+  return best; }
 if(sv){
-  const sio=new IntersectionObserver(es=>es.forEach(e=>{ if(!e.isIntersecting||NARROW()) return; const st=e.target;
+  let curStep=null;
+  const activate=st=>{ if(!st||st===curStep) return; curStep=st;
     steps.forEach(s=>s.classList.toggle("on",s===st)); showClip(st.dataset.clip); sbTime.textContent=st.dataset.t;
-    const tvOn=!!st.dataset.tv; tv.classList.toggle("on",tvOn); if(tvOn){ tvVid.preload="auto"; tvVid.currentTime=0; tvVid.play().catch(()=>{}); } else tvVid.pause(); }),{rootMargin:"-45% 0px -45% 0px"});
-  steps.forEach(s=>sio.observe(s)); steps[0]&&steps[0].classList.add("on");
+    const tvOn=!!st.dataset.tv; tv.classList.toggle("on",tvOn); if(tvOn){ tvVid.preload="auto"; tvVid.currentTime=0; tvVid.play().catch(()=>{}); } else tvVid.pause(); };
+  const sio=new IntersectionObserver(es=>{ if(NARROW()) return; const hit=es.filter(e=>e.isIntersecting); if(hit.length) activate(hit[hit.length-1].target); },{rootMargin:"-45% 0px -45% 0px"});
+  let st0=null; addEventListener("scroll",()=>{ clearTimeout(st0); st0=setTimeout(()=>activate(syncStage()),120); },{passive:true});
+  new IntersectionObserver(es=>{ if(es.some(e=>e.isIntersecting)&&!NARROW()) warmClips(); },{rootMargin:"150% 0px"}).observe($("#day"));
+  steps.forEach(s=>sio.observe(s)); steps[0]&&steps[0].classList.add("on"); curStep=steps[0];
   if(NARROW()&&tvVid){ tvVid.dataset.src=tvVid.getAttribute("src"); vio.observe(tvVid); }
   onView($("#day"),v=>{ if(NARROW()) return; v?front.play().catch(()=>{}):front.pause(); },{once:false,t:.05});
   // on phones there is no sticky stage: each step gets its own little iPhone
