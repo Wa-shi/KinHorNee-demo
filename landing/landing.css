@@ -742,7 +742,6 @@ h3{font-size:clamp(21px,2.2vw,26px)}
   .demo{padding:16px}
   .btn{height:48px;padding:0 20px}
 }
-@media (prefers-reduced-motion:reduce){
-  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
-  .scan{display:none}
-}
+/* the page always animates (it is a demo); add ?calm to the URL to stop motion */
+html.calm *,html.calm *::before,html.calm *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+html.calm .scan{display:none}

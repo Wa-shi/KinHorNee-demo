@@ -4,7 +4,7 @@
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const NARROW=()=>matchMedia("(max-width:1020px)").matches;
-const REDUCE=matchMedia("(prefers-reduced-motion:reduce)").matches;
+const REDUCE=new URLSearchParams(location.search).has("calm"); if(REDUCE) document.documentElement.classList.add("calm");
 
 // ---------- icons (same set as the app) ----------
 const P={
