@@ -1,30 +1,31 @@
-/* KinHorNee landing: lunch clock rail, scrollytelling phone, and six mini scenes. Vanilla JS, no build. */
+/* KinHorNee landing: lunch clock rail, real app clips, emotion faces, the AI selection network and metrics. Vanilla JS, no build. */
 (()=>{
 "use strict";
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const NARROW=()=>matchMedia("(max-width:1020px)").matches;
+const REDUCE=matchMedia("(prefers-reduced-motion:reduce)").matches;
 
 // ---------- icons (same set as the app) ----------
 const P={
-  back:'<path d="m15 18-6-6 6-6"/>', x:'<path d="M18 6 6 18M6 6l12 12"/>', check:'<path d="M20 6 9 17l-5-5"/>', plus:'<path d="M12 5v14M5 12h14"/>',
+  check:'<path d="M20 6 9 17l-5-5"/>', plus:'<path d="M12 5v14M5 12h14"/>', x:'<path d="M18 6 6 18M6 6l12 12"/>',
   pin:'<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>', clock:'<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
   walk:'<circle cx="13" cy="4" r="2"/><path d="m9 20 3-6 3 3v4"/><path d="m6 12 3-4 4 1 3 4"/><path d="m12 14-1-5"/>',
   moto:'<circle cx="5" cy="17" r="3"/><circle cx="19" cy="17" r="3"/><path d="M8 17h7l3-6h-4l-2-3H9"/><path d="M14 8h3"/>',
-  queue:'<circle cx="6" cy="6" r="2.2"/><circle cx="12" cy="6" r="2.2"/><circle cx="18" cy="6" r="2.2"/><path d="M3 15c0-2 1.3-3.5 3-3.5S9 13 9 15v5M9 15c0-2 1.3-3.5 3-3.5s3 1.5 3 3.5v5M15 15c0-2 1.3-3.5 3-3.5s3 1.5 3 3.5v5"/>',
   nav:'<path d="m3 11 19-9-9 19-2-8-8-2z"/>', heart:'<path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7Z"/>',
   star:'<path d="M11.5 2.3a.5.5 0 0 1 1 0l2.3 4.7a2 2 0 0 0 1.5 1.1l5.2.8a.5.5 0 0 1 .3.9l-3.8 3.6a2 2 0 0 0-.6 1.8l.9 5.2a.5.5 0 0 1-.8.6l-4.6-2.5a2 2 0 0 0-1.9 0l-4.6 2.5a.5.5 0 0 1-.8-.6l.9-5.2a2 2 0 0 0-.6-1.8L1.2 9.8a.5.5 0 0 1 .3-.9l5.2-.8a2 2 0 0 0 1.5-1.1z"/>',
   shield:'<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/>',
   nfc:'<path d="M6 8.32a7.43 7.43 0 0 1 0 7.36"/><path d="M9.46 6.21a11.76 11.76 0 0 1 0 11.58"/><path d="M12.91 4.1a15.91 15.91 0 0 1 .01 15.8"/><path d="M16.37 2a20.16 20.16 0 0 1 0 20"/>',
-  alert:'<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4M12 17h.01"/>',
   lock:'<rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
   bag:'<path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18M16 10a4 4 0 0 1-8 0"/>',
   utensils:'<path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2M7 2v20M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/>',
   phone:'<rect width="14" height="20" x="5" y="2" rx="2"/><path d="M12 18h.01"/>', tv:'<rect width="20" height="14" x="2" y="3" rx="2"/><path d="M8 21h8M12 17v4"/>',
   send:'<path d="M5 12h14M13 6l6 6-6 6"/>', home:'<path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .7-1.5l7-6a2 2 0 0 1 2.6 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
-  user:'<circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/>', refresh:'<path d="M21 12a9 9 0 0 0-15-6.7L3 8M3 3v5h5M3 12a9 9 0 0 0 15 6.7l3-2.7M21 21v-5h-5"/>',
+  refresh:'<path d="M21 12a9 9 0 0 0-15-6.7L3 8M3 3v5h5M3 12a9 9 0 0 0 15 6.7l3-2.7M21 21v-5h-5"/>',
   layers:'<path d="m12.83 2.18 8.58 3.9a1 1 0 0 1 0 1.83l-8.58 3.9a2 2 0 0 1-1.66 0L2.6 7.91a1 1 0 0 1 0-1.83l8.58-3.9a2 2 0 0 1 1.66 0Z"/><path d="m22 12-9.17 4.17a2 2 0 0 1-1.66 0L2 12M22 17l-9.17 4.17a2 2 0 0 1-1.66 0L2 17"/>',
   bell:'<path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/>',
-  expand:'<path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/>'
+  expand:'<path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/>',
+  map:'<path d="M14.1 4.5 9.9 2.4a2 2 0 0 0-1.8 0L3.6 4.7A1 1 0 0 0 3 5.6v14.8a1 1 0 0 0 1.4.9l3.7-1.8a2 2 0 0 1 1.8 0l4.2 2.1a2 2 0 0 0 1.8 0l4.5-2.3a1 1 0 0 0 .6-.9V3.6a1 1 0 0 0-1.4-.9l-3.7 1.8a2 2 0 0 1-1.8 0Z"/><path d="M15 5v16M9 2.5v16"/>'
 };
 const ic=(n,s=20,sw=2)=>`<svg class="ic" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n]||""}</svg>`;
 const LOGO=s=>`<svg width="${s}" height="${s}" viewBox="0 0 48 48" aria-hidden="true"><path d="M14 14 C14 5, 34 5, 34 14" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/><rect x="9" y="14" width="30" height="7" rx="3.5" fill="#FAAC1E"/><rect x="10" y="23" width="28" height="7" rx="3.5" fill="#fff"/><rect x="10" y="32" width="28" height="7" rx="3.5" fill="#fff" opacity=".6"/></svg>`;
@@ -33,11 +34,52 @@ $$("[data-ic]").forEach(e=>e.innerHTML=ic(e.dataset.ic,e.closest(".rules,.pcol")
 $$("[data-logo]").forEach(e=>e.innerHTML=LOGO(+e.dataset.logo||24));
 $$("[data-ai]").forEach(e=>e.innerHTML=AIMARK(18));
 
-// ---------- helpers: run something when an element is on screen ----------
+// ---------- cartoon emotion faces (drawn here, no stock photos) ----------
+const INK="#17172E";
+const FILL={happy:"#FFD45C",yum:"#FFD45C",party:"#FFD45C",calm:"#FFE08A",neutral:"#FFE08A",tired:"#F3D98C",annoyed:"#FFC27A",angry:"#FF8F70",
+  shock:"#FFE08A",sweat:"#FFD98A",cry:"#B9CCF5",confused:"#FFE08A",dizzy:"#E6D2FF",sick:"#BFE3A8",sad:"#C9D6F2"};
+function face(m){
+  const e=[], f=FILL[m]||"#FFE08A";
+  const dotEyes='<circle cx="23" cy="31" r="3.2" fill="'+INK+'"/><circle cx="41" cy="31" r="3.2" fill="'+INK+'"/>';
+  const arcEyes='<path d="M18 32q5-6 10 0M36 32q5-6 10 0" fill="none" stroke="'+INK+'" stroke-width="3" stroke-linecap="round"/>';
+  const blush='<ellipse cx="17" cy="40" rx="4.5" ry="2.6" fill="#FF8FA3" opacity=".7"/><ellipse cx="47" cy="40" rx="4.5" ry="2.6" fill="#FF8FA3" opacity=".7"/>';
+  const L=(d,w=3)=>`<path d="${d}" fill="none" stroke="${INK}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  switch(m){
+    case "happy": e.push(arcEyes,blush,`<path d="M21 40h22q0 12-11 12t-11-12z" fill="${INK}"/><path d="M26 48q6-4 12 0q-6 5-12 0z" fill="#FF6B81"/>`); break;
+    case "yum": e.push(arcEyes,blush,L("M22 41q10 9 20 0"),`<path d="M35 44q4 7 8 1" fill="#FF6B81" stroke="${INK}" stroke-width="2"/>`); break;
+    case "party": e.push(arcEyes,blush,`<path d="M21 40h22q0 12-11 12t-11-12z" fill="${INK}"/>`,
+      `<path d="M8 10l3 6M56 8l-4 6M4 26l6 1M60 24l-6 2" stroke="#FAAC1E" stroke-width="3" stroke-linecap="round"/><circle cx="14" cy="6" r="2.5" fill="#6868AC"/><circle cx="52" cy="2" r="2.5" fill="#E5484D"/>`); break;
+    case "calm": e.push(dotEyes,blush,L("M24 42q8 6 16 0")); break;
+    case "neutral": e.push(dotEyes,L("M25 44h14")); break;
+    case "tired": e.push(L("M18 32h10M36 32h10"),L("M19 28q4 2 8 0M37 28q4 2 8 0",2.4),L("M25 45q3.5-3 7 0t7 0"),`<text x="48" y="16" font-size="12" font-weight="700" fill="${INK}" font-family="sans-serif">z</text><text x="55" y="8" font-size="9" font-weight="700" fill="${INK}" font-family="sans-serif">z</text>`); break;
+    case "annoyed": e.push(L("M18 31h10M36 31h10"),L("M18 24l9 3M46 24l-9 3"),L("M25 46q7-4 14 0")); break;
+    case "angry": e.push(L("M17 22l11 6M47 22l-11 6",3.4),dotEyes,L("M23 48q9-8 18 0"),
+      `<path d="M6 12q3-5 6 0t6 0M46 8q3-5 6 0t6 0" fill="none" stroke="#E5484D" stroke-width="2.6" stroke-linecap="round"/>`); break;
+    case "shock": e.push(`<circle cx="23" cy="30" r="6.5" fill="#fff" stroke="${INK}" stroke-width="2.5"/><circle cx="41" cy="30" r="6.5" fill="#fff" stroke="${INK}" stroke-width="2.5"/><circle cx="23" cy="30" r="2.6" fill="${INK}"/><circle cx="41" cy="30" r="2.6" fill="${INK}"/>`,
+      `<ellipse cx="32" cy="46" rx="5" ry="6.5" fill="${INK}"/>`,L("M16 20l8 2M48 20l-8 2",2.6)); break;
+    case "sweat": e.push(dotEyes,L("M18 24l9-3M46 24l-9-3",2.6),L("M24 45q4-4 8 0t8 0"),`<path d="M52 18q5 8 0 11q-5-3 0-11z" fill="#5AB0FF" stroke="${INK}" stroke-width="1.8"/>`); break;
+    case "cry": e.push(L("M18 30q5 4 10 0M36 30q5 4 10 0"),`<path d="M24 46q8-8 16 0z" fill="${INK}"/>`,
+      `<path d="M21 34v18M43 34v18" stroke="#3B8BFF" stroke-width="4" stroke-linecap="round" opacity=".85"/>`); break;
+    case "confused": e.push(dotEyes,L("M18 24l9-2M37 21q5-4 10 0"),L("M24 45l4-3 4 3 4-3 4 3"),`<text x="49" y="18" font-size="18" font-weight="700" fill="#6868AC" font-family="sans-serif">?</text>`); break;
+    case "dizzy": e.push(L("M19 27l8 8M27 27l-8 8M37 27l8 8M45 27l-8 8"),L("M24 46q4-4 8 0t8 0"),
+      `<path d="M10 8l1.5 3 3 .5-2.2 2 .6 3-2.9-1.5-2.9 1.5.6-3-2.2-2 3-.5z M52 6l1.5 3 3 .5-2.2 2 .6 3-2.9-1.5-2.9 1.5.6-3-2.2-2 3-.5z" fill="#FAAC1E" stroke="${INK}" stroke-width="1.2"/>`); break;
+    case "sick": e.push(L("M18 31q5-3 10 0M36 31q5-3 10 0"),L("M23 46q4.5-4 9 0t9 0"),`<rect x="14" y="10" width="36" height="6" rx="3" fill="#E5484D" opacity=".0"/>`,
+      `<path d="M8 40q4-2 4 2" fill="none" stroke="#5A9E4B" stroke-width="2.4" stroke-linecap="round"/>`); break;
+    case "sad": e.push(dotEyes,L("M18 25l9 2M46 25l-9 2",2.6),L("M24 47q8-7 16 0"),`<path d="M44 36q3 6 0 8q-3-2 0-8z" fill="#3B8BFF"/>`); break;
+    default: e.push(dotEyes,L("M24 43q8 5 16 0"));
+  }
+  return `<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="34" r="26" fill="${f}" stroke="${INK}" stroke-width="2.6"/><ellipse cx="24" cy="20" rx="7" ry="3.5" fill="#fff" opacity=".45" transform="rotate(-20 24 20)"/>${e.join("")}</svg>`;
+}
+$$("[data-face]").forEach(el=>{ const holder=el.classList.contains("seg")?(()=>{ const i=document.createElement("i"); i.className="face"; el.prepend(i); return i; })():el.querySelector(".face"); if(holder) holder.innerHTML=face(el.dataset.face); });
+
+// ---------- helpers ----------
 function onView(el,fn,opt={}){ if(!el) return; const io=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ fn(true); if(opt.once!==false) io.disconnect(); } else if(opt.once===false) fn(false); }),{threshold:opt.t??.35,rootMargin:opt.m||"0px"}); io.observe(el); }
-// a loop that only ticks while its box is visible
 function loopWhileVisible(el,step,ms){ let timer=null; const go=()=>{ step(); timer=setTimeout(go,typeof ms==="function"?ms():ms); };
-  onView(el,v=>{ if(v&&!timer){ timer=setTimeout(go,400); } else if(!v){ clearTimeout(timer); timer=null; } },{once:false,t:.25}); }
+  onView(el,v=>{ if(v&&!timer){ timer=setTimeout(go,300); } else if(!v){ clearTimeout(timer); timer=null; } },{once:false,t:.25}); }
+function countUp(el,to,ms=1200,dec=0,suf=""){ const t0=performance.now(); const f=now=>{ const k=Math.min(1,(now-t0)/ms), e=1-Math.pow(1-k,3);
+  el.textContent=(to*e).toLocaleString("en-US",{minimumFractionDigits:dec,maximumFractionDigits:dec})+suf; if(k<1) requestAnimationFrame(f); }; requestAnimationFrame(f); }
+// videos play only while on screen
+const vio=new IntersectionObserver(es=>es.forEach(e=>{ const v=e.target; if(e.isIntersecting){ if(v.dataset.src&&!v.src){ v.src=v.dataset.src; } v.play().catch(()=>{}); } else v.pause(); }),{threshold:.2});
 
 // ---------- lunch clock rail ----------
 const rail=$("#rail"), rTime=$("#railTime"), rMsg=$("#railMsg"), rFill=$("#railFill"), rDot=$("#railDot");
@@ -58,29 +100,54 @@ let rq=0; addEventListener("scroll",()=>{ if(!rq) rq=requestAnimationFrame(()=>{
 addEventListener("resize",paintRail); paintRail();
 
 // ---------- hero ----------
-setTimeout(()=>$("#heroPinto")?.classList.add("bob"),3000);
+$$(".hero video").forEach(v=>vio.observe(v));
+setTimeout(()=>$$(".hero .chip").forEach((c,i)=>{ c.style.animationDelay=(i*.8)+"s"; c.classList.add("float"); }),3200);
 
-// ---------- problem: timeline + counters ----------
-const tl=$("#tl");
-onView(tl,()=>tl.classList.add("play"));
-$$("[data-replay=tl]").forEach(b=>b.onclick=()=>{ tl.classList.remove("play"); void tl.offsetWidth; tl.classList.add("play"); });
+// ---------- problems + race ----------
+const probs=$("#probs"); onView(probs,()=>probs.classList.add("play"),{t:.2});
+const race=$("#race"); let raceTok=0;
+async function runRace(){
+  const tok=++raceTok, alive=()=>tok===raceTok, per=REDUCE?0:80; // ms per minute of lunch
+  $("#verdict").classList.remove("on");
+  $$(".lane",race).forEach(l=>{ l.classList.remove("fin"); $(".mins",l).textContent="0"; $$(".seg",l).forEach(s=>{ s.classList.remove("on"); s.style.animationDuration=""; }); });
+  await wait(300);
+  for(const lane of $$(".lane",race)){
+    const mins=$(".mins",lane); let total=0;
+    for(const s of $$(".seg",lane)){ if(!alive()) return;
+      const m=Math.round(parseFloat(s.style.getPropertyValue("--w"))*.6), d=Math.max(260,m*per);
+      s.style.animationDuration=d+"ms"; s.classList.add("on");
+      const from=total; total+=m; const t0=performance.now();
+      await new Promise(res=>{ const f=now=>{ if(!alive()) return res(); const k=Math.min(1,(now-t0)/d); mins.textContent=Math.round(from+(total-from)*k); k<1?requestAnimationFrame(f):res(); }; requestAnimationFrame(f); });
+    }
+    lane.classList.add("fin"); await wait(500);
+  }
+  if(alive()) $("#verdict").classList.add("on");
+}
+onView(race,runRace,{t:.45});
+$$("[data-replay=race]").forEach(b=>b.onclick=runRace);
 const stats=$(".stats");
-onView(stats,()=>{ stats.classList.add("play"); $$("[data-count]",stats).forEach(el=>{ const to=+el.dataset.count, t0=performance.now(), d=1400;
-  const f=now=>{ const k=Math.min(1,(now-t0)/d), e=1-Math.pow(1-k,3); el.textContent=Math.round(to*e).toLocaleString("en-US"); if(k<1) requestAnimationFrame(f); }; requestAnimationFrame(f); }); });
+onView(stats,()=>{ stats.classList.add("play"); $$("[data-count]",stats).forEach(el=>countUp(el,+el.dataset.count,1400)); });
 
-// ---------- a day: sticky phone follows the steps ----------
-const A=$("#stageA"), B=$("#stageB"), tv=$("#stageTv"); let front=A, curShot="s-scan";
-let shotTok=0;
-function showShot(name){ if(!A||name===curShot) return; curShot=name; const tok=++shotTok, back=front===A?B:A;
-  back.src=`img/${name}.webp`;
-  const swap=()=>{ if(tok!==shotTok) return; back.classList.remove("off"); front.classList.add("off"); front=back; };
-  (back.decode?back.decode():Promise.resolve()).then(swap,swap); }
-const steps=$$(".step");
-const sio=new IntersectionObserver(es=>es.forEach(e=>{ if(!e.isIntersecting) return; steps.forEach(s=>s.classList.toggle("on",s===e.target));
-  showShot(e.target.dataset.shot); tv&&tv.classList.toggle("on",!!e.target.dataset.tv); }),{rootMargin:"-45% 0px -45% 0px"});
-steps.forEach(s=>sio.observe(s)); steps[0]&&steps[0].classList.add("on");
-// preload the phone shots
-setTimeout(()=>steps.forEach(s=>{ const i=new Image(); i.src=`img/${s.dataset.shot}.webp`; }),1500);
+// ---------- a day: the sticky iPhone plays the real clip for each step ----------
+const steps=$$(".step"), sv=$("#stageVid"), sbTime=$("#sbTime"), tv=$("#stageTv"), tvVid=tv&&$("video",tv);
+let curClip="login", clipTok=0;
+function showClip(name){ if(!sv||name===curClip) return; curClip=name; const tok=++clipTok;
+  sv.classList.add("fade");
+  setTimeout(()=>{ if(tok!==clipTok) return; sv.poster=`vid/${name}.jpg`; sv.src=`vid/${name}.mp4`;
+    const go=()=>{ if(tok!==clipTok) return; sv.classList.remove("fade"); sv.play().catch(()=>{}); };
+    sv.addEventListener("loadeddata",go,{once:true}); setTimeout(go,900); },200); }
+if(sv){
+  const sio=new IntersectionObserver(es=>es.forEach(e=>{ if(!e.isIntersecting||NARROW()) return; const st=e.target;
+    steps.forEach(s=>s.classList.toggle("on",s===st)); showClip(st.dataset.clip); sbTime.textContent=st.dataset.t;
+    const tvOn=!!st.dataset.tv; tv.classList.toggle("on",tvOn); if(tvOn){ tvVid.preload="auto"; tvVid.currentTime=0; tvVid.play().catch(()=>{}); } else tvVid.pause(); }),{rootMargin:"-45% 0px -45% 0px"});
+  steps.forEach(s=>sio.observe(s)); steps[0]&&steps[0].classList.add("on");
+  onView($("#day"),v=>{ if(NARROW()) return; v?sv.play().catch(()=>{}):sv.pause(); },{once:false,t:.05});
+  // on phones there is no sticky stage: each step gets its own little iPhone
+  const addInline=()=>{ if(!NARROW()||$(".mvid")) return;
+    steps.forEach(s=>{ const c=s.dataset.clip; s.insertAdjacentHTML("beforeend",`<div class="iphone mvid"><div class="scr"><div class="sb"><b>${s.dataset.t}</b><i></i></div><video class="vid" data-src="vid/${c}.mp4" poster="vid/${c}.jpg" muted loop playsinline preload="none"></video></div></div>`);
+      vio.observe($("video",s)); }); };
+  addInline(); addEventListener("resize",addInline);
+}
 
 // ---------- F1: two ways to find food ----------
 const CANT=[
@@ -114,7 +181,6 @@ $$("[data-mode]").forEach(b=>b.onclick=()=>{ M.mode=b.dataset.mode; $$("[data-mo
 $$("[data-go]").forEach(b=>b.onclick=()=>{ M.go=b.dataset.go; $$("[data-go]").forEach(x=>x.setAttribute("aria-pressed",x===b)); paintModes(); });
 $$("[data-f]").forEach(b=>b.onclick=()=>{ M.f=b.dataset.f; $$("[data-f]").forEach(x=>x.setAttribute("aria-pressed",x===b)); paintModes(); });
 paintModes();
-// nudge: if nobody touches it, flip walk and moto once so people see it reorder
 let touched=false; $("#fModes")?.addEventListener("pointerdown",()=>touched=true);
 onView($("#fModes"),async()=>{ await wait(1600); if(touched) return; $('[data-go="walk"]').click(); await wait(2200); if(touched) return; $('[data-go="moto"]').click(); },{t:.6});
 
@@ -146,67 +212,222 @@ $$("[data-add]").forEach(b=>b.onclick=()=>{ const d=PD[+b.dataset.add];
     mini.classList.remove("bump"); void mini.offsetWidth; mini.classList.add("bump"); paintPinto(); }; });
 $("#pReset")&&($("#pReset").onclick=()=>{ pin=[]; tiers.innerHTML=""; paintPinto(); });
 
-// ---------- F4: AI group order + recall check ----------
-const AIP=[["m5","ข้าวไก่ย่าง","โปรตีนสูง"],["m1","ข้าวมันไก่","ขายดีสุดของร้าน"],["m2","ข้าวไก่ทอด","ไม่เผ็ด"],["m1","ข้าวมันไก่","ร้านเดียวจบ"],["m1","ข้าวมันไก่","เลี่ยงถั่วลิสงแล้ว",1]];
-let aiRun=0, prov="gemini";
-async function runAI(){
-  const my=++aiRun, alive=()=>my===aiRun;
-  const ty=$("#aiType"), ppl=$("#aiPeople"), chk=$("#aiCheck"), cm=$("#aiCM"), fn=$("#cmFN").closest(".c");
-  ty.textContent=""; ppl.innerHTML=""; chk.classList.remove("on"); $$("li",chk).forEach(l=>l.classList.remove("on")); cm.classList.remove("on"); fn.classList.remove("fixed");
-  $$("[data-cm]",cm).forEach(b=>b.textContent="0"); $("#cmRec").textContent="0%"; $(".rec small",cm).textContent="Recall";
-  const q="5 คน แพ้ถั่ว 1 คน งบคนละ 50 ไม่เผ็ด";
-  for(let i=1;i<=q.length;i++){ if(!alive()) return; ty.textContent=q.slice(0,i); await wait(45); }
-  await wait(350); if(!alive()) return;
-  ppl.innerHTML=`<li class="aip"><span>${prov==="gemini"?"Gemini":"Claude Sonnet"} กำลังจัดเมนูจากร้านยินดี หอ 3</span></li>`;
-  await wait(900); if(!alive()) return; ppl.innerHTML="";
-  for(let i=0;i<AIP.length;i++){ const [id,n,why,alg]=AIP[i]; if(!alive()) return;
-    ppl.insertAdjacentHTML("beforeend",`<li class="aip${alg?" alg":""}"><i>${i+1}</i><img src="../img/${id}.jpg" alt=""><span>${n}${alg?" <small style='opacity:.8'>คนที่ 5 แพ้ถั่วลิสง</small>":""}</span><span class="tag ${alg?"ok":""}" style="${alg?"":"background:rgba(255,255,255,.12);color:#fff"}">${why}</span></li>`); await wait(330); }
-  await wait(400); if(!alive()) return; chk.classList.add("on");
-  for(const li of $$("li",chk)){ await wait(330); if(!alive()) return; li.classList.add("on"); }
-  await wait(500); if(!alive()) return; cm.classList.add("on");
-  const t0=performance.now();
-  await new Promise(res=>{ const f=now=>{ if(!alive()) return res(); const k=Math.min(1,(now-t0)/1000);
-    $$("[data-cm]",cm).forEach(b=>b.textContent=Math.round(+b.dataset.cm*k)); $("#cmRec").textContent=Math.round(98*k)+"%"; k<1?requestAnimationFrame(f):res(); }; requestAnimationFrame(f); });
-  await wait(1100); if(!alive()) return;
-  fn.classList.add("fixed"); $("#cmFN").textContent="0"; $("#cmRec").textContent="100%"; $(".rec small",cm).textContent="หลังตรวจซ้ำ";
+// ---------- iframes of the real app, scaled to fit ----------
+function fit(box){ const f=box.querySelector("iframe"); if(!f) return; const w=+box.dataset.w, s=box.clientWidth/w; f.style.width=w+"px"; f.style.height=(box.clientHeight/s)+"px"; f.style.transform=`scale(${s})`; }
+function mountFrame(box,title){ if(box.querySelector("iframe")) return box.querySelector("iframe");
+  const f=document.createElement("iframe"); f.src=box.dataset.src; f.title=title; f.allow="fullscreen; autoplay"; box.appendChild(f); fit(box); new ResizeObserver(()=>fit(box)).observe(box);
+  f.addEventListener("load",()=>{ const ph=box.querySelector(".ph"); ph&&ph.remove(); },{once:true}); return f; }
+
+// ---------- the real shop screen, fed by a "simulate a customer" button ----------
+const shopBox=$("#shopIfr"); let shopFrame=null;
+const FAKE=[{name:"ต้นข้าว",items:[["m1","ข้าวมันไก่",35,["แยกน้ำจิ้ม"]]],travel:"walk",eta:5},{name:"ใบเตย",allergy:"กุ้ง",items:[["m5","ข้าวไก่ย่าง",35,["ข้าวน้อย"]],["m2","ข้าวไก่ทอด",35,[]]],travel:"moto",eta:3},
+  {name:"กอล์ฟ",items:[["m7","ข้าวขาหมู",35,["ไม่เอาหนัง"]]],travel:"walk",eta:7},{name:"ปาย",items:[["m3","ข้าวหมูแดง",35,[]]],travel:"moto",eta:4},{name:"นนท์",items:[["m1","ข้าวมันไก่",35,[]],["m1","ข้าวมันไก่",35,["ห่อ"]]],travel:"walk",eta:6}];
+let fakeI=0;
+function simOrder(){ const w=shopFrame&&shopFrame.contentWindow; const msg=$("#shopMsg");
+  if(!w||!w.KHN){ msg.textContent="กำลังโหลดจอร้าน ลองกดอีกครั้งในอีกสักครู่"; return; }
+  const p=FAKE[fakeI%FAKE.length], n=fakeI++;
+  const items=p.items.map(([id,name,unit,opts])=>({eat:opts.includes("ห่อ")?"take":"eat",id,name,note:"",opts:opts.filter(o=>o!=="ห่อ"),qty:1,size:"ธรรมดา",unit}));
+  const code="A-"+(31+(n+Math.floor(Date.now()/60000))%60);
+  w.KHN.addOrder({allergy:p.allergy||"",avatar:"",canteen:"d3",code,createdAt:Date.now(),eta:p.eta,items,live:true,name:p.name,paid:true,pay:"qr",shop:"s301",shopName:"ข้าวมันไก่ยินดี",status:"new",total:items.reduce((s,i)=>s+i.unit,0),travel:p.travel});
+  msg.textContent=`${p.name} สั่ง ${items.map(i=>i.name).join(" กับ ")} รหัส ${code} เด้งเข้าช่องรอทำแล้ว ดูป้ายเวลาที่สั่ง`; }
+if(shopBox){
+  onView(shopBox,()=>{ shopFrame=mountFrame(shopBox,"จอร้านกินหอนี้ ของจริงจากแอปเดโม");
+    shopFrame.addEventListener("load",()=>{ let once=false; try{ once=sessionStorage.getItem("khn-land-sim")==="1"; }catch(e){}
+      if(!once){ setTimeout(()=>{ simOrder(); try{ sessionStorage.setItem("khn-land-sim","1"); }catch(e){} },2200); } },{once:true}); },{m:"300px 0px",t:0});
+  $("#shopOrder").onclick=()=>{ if(!shopFrame){ shopFrame=mountFrame(shopBox,"จอร้านกินหอนี้"); setTimeout(simOrder,2500); } else simOrder(); };
 }
-onView($("#fAI"),runAI,{t:.3});
-$$("[data-replay=ai]").forEach(b=>b.onclick=runAI);
-$$("[data-prov]").forEach(b=>b.onclick=()=>{ prov=b.dataset.prov; $$("[data-prov]").forEach(x=>x.setAttribute("aria-pressed",x===b)); runAI(); });
 
-// ---------- F5: shop board ----------
-const PEOPLE=[{c:"A-25",n:"ไรอั้น",img:"../img/ryan.jpg",d:"ข้าวมันไก่ แยกน้ำจิ้ม",eta:4},{c:"A-26",n:"มิ้นท์",ini:"ม",d:"ข้าวไก่ย่าง x2",eta:6},{c:"A-27",n:"แพรว",img:"../img/praew.jpg",d:"ข้าวขาหมู",alg:"แพ้กุ้ง",eta:3},{c:"A-28",n:"ภูมิ",ini:"ภ",d:"ข้าวไก่ทอด ห่อ",eta:8},{c:"A-29",n:"เจ",ini:"เ",d:"ข้าวหมูแดง",eta:5}];
-const cols={}; $$(".bcol").forEach(c=>cols[c.dataset.col]=c);
-const card=(p,cls)=>`<div class="ocard ${cls||""}" data-c="${p.c}"><div class="oh">${p.img?`<img src="${p.img}" alt="">`:`<span class="ini">${p.ini}</span>`}<div><b>${p.c}</b><small>${p.n} อีก ${p.eta} นาทีถึง</small></div></div><div class="od">${p.d}</div>${p.alg?`<span class="oal">${p.alg}</span>`:""}</div>`;
-let pi=0, bmin=34;
-if(cols.new){ cols.cook.insertAdjacentHTML("beforeend",card({c:"A-23",n:"ปอ",ini:"ป",d:"ข้าวหมูทอด",eta:2})); cols.ready.insertAdjacentHTML("beforeend",card({c:"A-22",n:"นัท",ini:"น",d:"ข้าวมันไก่ x2",eta:0})); cols.new.insertAdjacentHTML("beforeend",card({c:"A-24",n:"โอ๊ต",ini:"โ",d:"ข้าวไก่ย่าง",eta:7})); }
-function move(from,to){ const list=$$(".ocard",cols[from]); const el=list[list.length-1]; if(!el) return; el.remove(); el.className="ocard moved"; cols[to].insertBefore(el,$(".ocard",cols[to])); }
-let bphase=0;
-loopWhileVisible($("#fBoard"),()=>{ const board=$("#fBoard");
-  if(bphase++%2===0){ const p=PEOPLE[pi++%PEOPLE.length]; $("h4",cols.new).insertAdjacentHTML("afterend",card(p,"new"));
-    const bell=document.createElement("div"); bell.className="bell"; bell.innerHTML=`${ic("bell",15)}ออเดอร์ใหม่ ${p.c}`; board.appendChild(bell); setTimeout(()=>bell.remove(),2100);
-    bmin++; $("#bClock").textContent=`12:${bmin}`; if(bmin>=44) bmin=34; }
-  else { const r=$$(".ocard",cols.ready); if(r.length>=2) r[r.length-1].animate([{opacity:1},{opacity:0,transform:"translateY(20px)"}],{duration:350}).onfinish=()=>r[r.length-1].remove();
-    move("cook","ready"); setTimeout(()=>move("new","cook"),450); } },1700);
+// ---------- pickup storyboard ----------
+const pk=$$(".pk>li"); let pkI=0;
+loopWhileVisible($("#pickup"),()=>{ pk.forEach((li,i)=>li.classList.toggle("on",i===pkI%4)); pk[0].classList.toggle("big",pkI%4>0&&pkI%4<3); pkI++; },3000);
 
-// ---------- F6: island + NFC ----------
-const isl=$("#isl"), islTxt=$("#islTxt"), isBox=$("#fIsland"); let iphase=0;
-const ISTEPS=[["ร้านรับแล้ว",1],["กำลังทำ",2],["พร้อมรับ",3],["tap"],["ok"],["reset"]];
-loopWhileVisible(isBox,()=>{ const [txt,n]=ISTEPS[iphase++%ISTEPS.length];
-  if(txt==="tap"){ isBox.classList.add("tap"); return; }
-  if(txt==="ok"){ isBox.classList.add("ok"); $$(".ibar i",isl).forEach(i=>i.classList.add("on")); islTxt.textContent="รับแล้ว"; return; }
-  if(txt==="reset"){ isBox.classList.remove("tap","ok"); $$(".ibar i",isl).forEach(i=>i.classList.remove("on")); isl.classList.remove("wide"); return; }
-  $$(".ibar i",isl).forEach((i,k)=>i.classList.toggle("on",k<n)); islTxt.textContent=txt; isl.classList.add("wide"); setTimeout(()=>isl.classList.remove("wide"),1300); },1700);
+// ---------- AI 1: the menu database, scrolling like a console ----------
+const ALG=["หมู","วัว","ถั่วลิสง","กุ้งหอย","ปลา","นม","แป้งสาลี","ถั่วเหลือง","ไข่","งา","เผ็ด","คาเฟอีน","ซัลไฟต์"];
+const ALS=["หมู","วัว","ถั่ว","กุ้ง","ปลา","นม","แป้ง","ถ.ห","ไข่","งา","เผ็ด","กฟ","ซฟ"];
+const DOTC=["#2A2A4A","#C9A24A","#FF7A7E"];
+let dbAl=2, dbData=null;
+const dbRows=$("#dbRows"), dbHead=$("#dbAlgHead");
+function paintDB(){ if(!dbData) return;
+  dbHead.innerHTML=ALS.map((a,i)=>`<span title="${ALG[i]}" class="${i===dbAl?"hl":""}">${a}</span>`).join("");
+  const row=r=>{ const [id,sh,cat,th,price,kcal,prot,,,,fl]=r, v=+fl[dbAl];
+    return `<div class="dbrow${v?" hit":""}${v===1?" tr":""}"><span class="id">${id}</span><span class="nm">${th}</span><span class="sh">${dbData.shops[sh]||sh}</span><span class="num">${price}</span><span class="num kc">${kcal}</span><span class="num pr">${prot}g</span><span class="alg">${[...fl].map((c,i)=>`<i class="${i===dbAl?"hl":""}" style="background:${DOTC[+c]}" title="${ALG[i]}"></i>`).join("")}</span></div>`; };
+  const html=dbData.rows.map(row).join(""); dbRows.innerHTML=html+html; }
+let dbY=0, dbPause=false, dbVisible=false, dbLast=0;
+function dbTick(now){ if(!dbVisible){ dbLast=0; return; } const dt=dbLast?now-dbLast:0; dbLast=now;
+  if(!dbPause&&!REDUCE){ dbY+=dt*.028; const half=dbRows.scrollHeight/2; if(half&&dbY>=half) dbY-=half; dbRows.style.transform=`translateY(${-dbY}px)`; }
+  requestAnimationFrame(dbTick); }
+if(dbRows){
+  fetch("db.json").then(r=>r.json()).then(j=>{ dbData=j; paintDB(); }).catch(()=>{});
+  const tb=$("#dbTable"); tb.addEventListener("mouseenter",()=>dbPause=true); tb.addEventListener("mouseleave",()=>dbPause=false);
+  tb.addEventListener("focus",()=>dbPause=true); tb.addEventListener("blur",()=>dbPause=false);
+  tb.addEventListener("wheel",e=>{ if(!dbData) return; e.preventDefault(); dbY=Math.max(0,dbY+e.deltaY*.6); },{passive:false});
+  onView(tb,v=>{ dbVisible=v; if(v) requestAnimationFrame(dbTick); },{once:false,t:.05});
+  $$("[data-al]").forEach(b=>b.onclick=()=>{ dbAl=+b.dataset.al; $$("[data-al]").forEach(x=>x.setAttribute("aria-pressed",x===b)); paintDB(); });
+}
 
-// ---------- the bits that rise into place ----------
+// ---------- AI 2: the selection network (64 dishes to 5 people) ----------
+const NS="http://www.w3.org/2000/svg";
+const DISH={m1:"ข้าวมันไก่",m2:"ข้าวไก่ทอด",m3:"ข้าวหมูแดง",m4:"ข้าวหมูทอด",m5:"ข้าวไก่ย่าง",m6:"ข้าวคอหมูย่าง",m7:"ข้าวขาหมู",m10:"ก๋วยเตี๋ยวแห้งซีอิ๊วหมู",m11:"ก๋วยเตี๋ยวแห้งซีอิ๊วทะเล",m12:"เย็นตาโฟ",m15:"ก๋วยเตี๋ยวหมูน้ำตก",m21:"สุกี้หมูน้ำ",m22:"สุกี้ทะเล"};
+const L1=["m1","m2","m3","m4","m5","m6","m7","m10","m11","m12","m15","m21","m22"];
+// main dishes of dorm 3 (Rice + Noodles, minus sticky rice); the 13 kept are the non-spicy ones within budget
+const MAIN=new Set(["m1","m2","m3","m4","m5","m6","m7","m8","m9","m10","m11","m12","m13","m14","m15","m16","m17","m18","m19","m20","m21","m22","m23","m24","m48"]);
+const PEOPLE5=[["m5","คนที่ 1","ข้าวไก่ย่าง"],["m1","คนที่ 2","ข้าวมันไก่"],["m2","คนที่ 3","ข้าวไก่ทอด"],["m15","คนที่ 4","ก๋วยเตี๋ยวหมูน้ำตก"],["m1","คนที่ 5","ข้าวมันไก่",1]];
+const CX=[84,272,452,632,812,962], TOPY=112, BOTY=520;
+const COLS=[
+  {t:"ฐานข้อมูลเมนู",n:"64",who:"ข้อมูล",kind:"data"},
+  {t:"AI อ่านคำขอ",n:"13",who:"AI",kind:"ai"},
+  {t:"AI ตรวจของแพ้",n:"12",who:"AI",kind:"ai"},
+  {t:"ตรวจซ้ำกับฐานข้อมูล",n:"11",who:"แอป",kind:"app"},
+  {t:"ของหมด งบ เวลา",n:"10",who:"แอป",kind:"app"},
+  {t:"จัดให้ทีละคน",n:"5 คน",who:"AI + คุณ",kind:"ai"}];
+const colList=[null,L1,L1,L1.filter(x=>x!=="m11"),L1.filter(x=>x!=="m11"&&x!=="m12")];
+const CUT={2:{m11:["เตือนเกิน","warn"]},3:{m12:["มีถั่วลิสง","cut"]},4:{m4:["หมดแล้ว","cut"]}};
+const yOf=(i,n,gap=34)=>(TOPY+BOTY)/2+(i-(n-1)/2)*gap;
+const el=(tag,attrs={},parent)=>{ const e=document.createElementNS(NS,tag); for(const k in attrs) e.setAttribute(k,attrs[k]); parent&&parent.appendChild(e); return e; };
+const svg=$("#netSvg"); const NET={edges:[],nodes:{},dots:[],tags:[],people:[],cols:[],heads:[]};
+let provName="Gemini";
+function buildNet(){ if(!svg) return; svg.innerHTML="";
+  const defs=el("defs",{},svg); const cp=el("clipPath",{id:"cc",clipPathUnits:"objectBoundingBox"},defs); el("circle",{cx:.5,cy:.5,r:.5},cp);
+  // stage boxes and headings
+  COLS.forEach((c,k)=>{ const w=k===0?132:k===5?222:118, x=k===5?CX[k]-30:CX[k]-w/2;
+    NET.cols[k]=el("rect",{x,y:80,width:w,height:516,rx:18,class:"nCol"+(c.kind==="app"?" app":"")},svg);
+    const g=el("g",{class:"nHead"},svg); const hx=k===5?CX[k]+70:CX[k];
+    const badge=el("g",{},g); const bw=c.who.length*7+22;
+    el("rect",{x:hx-bw/2,y:6,width:bw,height:20,rx:10,fill:c.kind==="app"?"#22A06B":c.kind==="data"?"#3A3A66":"#6868AC"},badge);
+    const bt=el("text",{x:hx,y:20,"text-anchor":"middle",class:"who"},badge); bt.textContent=c.who; if(c.kind==="ai"&&k<5) bt.dataset.prov="1";
+    const t=el("text",{x:hx,y:46,"text-anchor":"middle","font-size":14,"font-weight":600,opacity:.85},g); t.textContent=c.t;
+    const n=el("text",{x:hx,y:72,"text-anchor":"middle",class:"nCount"},g); n.textContent=c.n; NET.heads[k]=g; });
+  const E=el("g",{},svg), N=el("g",{},svg), T=el("g",{},svg);
+  // column 0: 64 dots
+  for(let i=0;i<64;i++){ const id="m"+(i+1), cx=CX[0]-27+(i%4)*18, cy=TOPY+6+Math.floor(i/4)*22;
+    NET.dots.push({id,x:cx,y:cy,el:el("circle",{cx,cy,r:5.5,class:"nDot"},N)}); }
+  // edges
+  const node=(k,id)=>NET.nodes[k+":"+id];
+  const P0=(k,list)=>list.map((id,i)=>({id,x:CX[k],y:yOf(i,list.length)}));
+  const pos={1:P0(1,colList[1]),2:P0(2,colList[2]),3:P0(3,colList[3]),4:P0(4,colList[4])};
+  NET.dots.forEach((d,i)=>{ const targets=L1.includes(d.id)?[d.id]:[L1[(i*5)%13],L1[(i*7+3)%13]];
+    targets.forEach(t=>{ const p=pos[1].find(q=>q.id===t); NET.edges.push({k:0,a:d.id,b:t,el:el("line",{x1:d.x+6,y1:d.y,x2:p.x-17,y2:p.y,class:"nE"},E)}); }); });
+  for(let k=1;k<4;k++) pos[k].forEach(a=>pos[k+1].forEach(b=>NET.edges.push({k,a:a.id,b:b.id,el:el("line",{x1:a.x+17,y1:a.y,x2:b.x-17,y2:b.y,class:"nE"},E)})));
+  const pp=PEOPLE5.map((p,i)=>({x:CX[5],y:yOf(i,5,74)}));
+  pos[4].forEach(a=>pp.forEach((b,j)=>NET.edges.push({k:4,a:a.id,b:"p"+j,el:el("line",{x1:a.x+17,y1:a.y,x2:b.x-20,y2:b.y,class:"nE"},E)})));
+  // dish nodes
+  for(let k=1;k<=4;k++) pos[k].forEach(p=>{ const g=el("g",{class:"nN"},N);
+    el("circle",{cx:p.x,cy:p.y,r:16,class:"ring"},g);
+    const im=el("image",{x:p.x-14,y:p.y-14,width:28,height:28,"clip-path":"url(#cc)",preserveAspectRatio:"xMidYMid slice"},g); im.setAttribute("href",`../img/d/${p.id}.jpg`);
+    const t=el("title",{},g); t.textContent=DISH[p.id];
+    const x=el("g",{class:"x"},g); el("circle",{cx:p.x+12,cy:p.y-12,r:7,fill:CUT[k]&&CUT[k][p.id]&&CUT[k][p.id][1]==="warn"?"#FAAC1E":"#FF7A7E"},x);
+    el("path",{d:`M${p.x+9} ${p.y-15}l6 6M${p.x+15} ${p.y-15}l-6 6`,stroke:"#17172E","stroke-width":2,"stroke-linecap":"round"},x);
+    NET.nodes[k+":"+p.id]={g,p}; });
+  // reason tags
+  const tag=(x,y,txt,col,anchor="start")=>{ const g=el("g",{class:"nTag"},T); const w=txt.replace(/[\u0E31\u0E34-\u0E3A\u0E47-\u0E4E]/g,"").length*7.4+18;
+    const rx=anchor==="middle"?x-w/2:x; el("rect",{x:rx,y:y-11,width:w,height:22,rx:8,fill:col},g);
+    const t=el("text",{x:rx+8,y:y+4,"font-size":12,"font-weight":700,fill:"#17172E"},g); t.textContent=txt; NET.tags.push(g); return g; };
+  NET.tag0a=tag(CX[0],512,"ไม่ใช่จานหลัก 39","#C8C8E8","middle");
+  NET.tag0b=tag(CX[0],542,"เผ็ดหรือเกินงบ 12","#C8C8E8","middle");
+  for(const k of [2,3,4]) for(const id in CUT[k]){ const n=node(k,id); const [txt,kind]=CUT[k][id];
+    n.tag=tag(n.p.x+22,n.p.y+0.5,txt,kind==="warn"?"#FAAC1E":"#FF7A7E"); }
+  const miss=node(2,"m12"); miss.tag=tag(miss.p.x+22,miss.p.y,"AI ว่าไม่มี","#C8C8E8");
+  // people
+  PEOPLE5.forEach((p,j)=>{ const {x,y}=pp[j]; const g=el("g",{class:"nP"},N);
+    el("circle",{cx:x,cy:y,r:19,fill:p[3]?"#FBE7E8":"#E9E9F5",stroke:p[3]?"#FF7A7E":"#FAAC1E","stroke-width":2.5},g);
+    const u=el("text",{x,y:y+5,"text-anchor":"middle","font-size":13,"font-weight":700,fill:"#4E4E8C"},g); u.textContent=String(j+1);
+    const im=el("image",{x:x+26,y:y-16,width:32,height:32,"clip-path":"url(#cc)",preserveAspectRatio:"xMidYMid slice"},g); im.setAttribute("href",`../img/d/${p[0]}.jpg`);
+    const t1=el("text",{x:x+64,y:y-2,"font-size":13,"font-weight":600,fill:"#fff"},g); t1.textContent=p[2];
+    const t2=el("text",{x:x+64,y:y+15,"font-size":11.5,fill:p[3]?"#FF9A9D":"#C8C8E8"},g); t2.textContent=p[3]?"แพ้ถั่ว เลี่ยงแล้ว":"฿35";
+    NET.people.push({g,dish:p[0]}); });
+  const sum=el("g",{class:"nP"},N); el("rect",{x:CX[5]-20,y:506,width:192,height:66,rx:14,fill:"#FAAC1E"},sum);
+  const s1=el("text",{x:CX[5]-8,y:532,"font-size":15,"font-weight":700,fill:"#17172E"},sum); s1.textContent="รวม ฿175 จากงบ ฿250";
+  const s2=el("text",{x:CX[5]-8,y:557,"font-size":12.5,"font-weight":600,fill:"#17172E"},sum); s2.textContent="พร้อมรับ 12:35 รอคุณกดยืนยัน";
+  NET.sum=sum;
+}
+let netTok=0;
+async function runNet(){ if(!svg) return; const tok=++netTok, alive=()=>tok===netTok, S=REDUCE?0:1;
+  $$("text[data-prov]",svg).forEach(t=>t.textContent=provName);
+  NET.cols.forEach(c=>c.classList.remove("on")); NET.edges.forEach(e=>e.el.setAttribute("class","nE"));
+  NET.dots.forEach(d=>d.el.setAttribute("class","nDot")); Object.values(NET.nodes).forEach(n=>n.g.setAttribute("class","nN"));
+  NET.tags.forEach(t=>t.classList.remove("in")); { const mt=NET.nodes["2:m12"].tag; mt.querySelector("text").textContent="AI ว่าไม่มี"; mt.querySelector("rect").setAttribute("fill","#C8C8E8"); } NET.people.forEach(p=>p.g.classList.remove("in")); NET.sum.classList.remove("in");
+  NET.cols[0].classList.add("on");
+  const step=async ms=>{ await wait(ms*S); return alive(); };
+  const showCol=async(k,list)=>{ NET.cols[k].classList.add("on"); for(const id of list){ NET.nodes[k+":"+id].g.classList.add("in"); await wait(35*S); } };
+  const lightEdges=(k,from)=>NET.edges.forEach(e=>{ if(e.k===k&&from.includes(e.a)&&(k===0?L1.includes(e.b)&&e.a===e.b:e.a===e.b)) e.el.classList.add("on"); });
+  if(!await step(700)) return;
+  // 1: AI reads the request
+  NET.dots.forEach(d=>d.el.classList.add(L1.includes(d.id)?"on":"off")); NET.tag0a.classList.add("in"); await wait(250*S); NET.tag0b.classList.add("in");
+  lightEdges(0,L1); await showCol(1,colList[1]);
+  if(!await step(900)) return;
+  // 2: AI allergen check (cuts one too many, misses one)
+  lightEdges(1,colList[1]); await showCol(2,colList[2]);
+  if(!await step(500)) return;
+  const n11=NET.nodes["2:m11"]; n11.g.classList.add("cut"); n11.tag.classList.add("in");
+  const n12=NET.nodes["2:m12"]; n12.g.classList.add("miss"); n12.tag.classList.add("in");
+  if(!await step(1300)) return;
+  // 3: app re-checks the menu database
+  lightEdges(2,colList[3]); await showCol(3,colList[3]);
+  if(!await step(600)) return;
+  const c12=NET.nodes["3:m12"]; c12.g.classList.add("cut"); c12.tag.classList.add("in"); n12.tag.querySelector("text").textContent="AI พลาด"; n12.tag.querySelector("rect").setAttribute("fill","#FF7A7E");
+  if(!await step(1300)) return;
+  // 4: stock, budget, time
+  lightEdges(3,colList[4]); await showCol(4,colList[4]);
+  if(!await step(600)) return;
+  const c4=NET.nodes["4:m4"]; c4.g.classList.add("cut"); c4.tag.classList.add("in");
+  if(!await step(1100)) return;
+  // 5: one dish per person
+  NET.cols[5].classList.add("on");
+  for(let j=0;j<5;j++){ const p=NET.people[j]; p.g.classList.add("in"); NET.edges.forEach(e=>{ if(e.k===4&&e.b==="p"+j&&e.a===p.dish) e.el.setAttribute("class","nE pick"); }); await wait(260*S); if(!alive()) return; }
+  await wait(300*S); NET.sum.classList.add("in");
+}
+if(svg){ buildNet(); onView($("#net"),runNet,{t:.3}); $$("[data-replay=net]").forEach(b=>b.onclick=runNet);
+  $$("[data-prov]").forEach(b=>b.onclick=()=>{ provName=b.dataset.prov==="gemini"?"Gemini":"Claude"; $$("[data-prov]").forEach(x=>x.setAttribute("aria-pressed",x===b)); runNet(); }); }
+
+// ---------- AI 3: metrics ----------
+const metrics=$("#metrics");
+onView(metrics,()=>{ $$("[data-num]",metrics).forEach(b=>countUp(b,+b.dataset.num,1300,+(b.dataset.dec||0),b.dataset.suf||""));
+  setTimeout(()=>$("#fnCell").classList.add("fixed"),1900); },{t:.2});
+const TH=["แกงเขียวหวาน","แกงเทโพ","แกงเลียง","ต้มจืดเต้าหู้หมูสับ","มะระยัดไส้","มัสมั่น","แกงส้ม","ไก่ผัดเม็ดมะม่วง","ไข่เจียว","ไข่ดาว","ไข่พะโล้","ไข่ลูกเขย","กล้วยบวชชี","ก๋วยเตี๋ยวคั่วไก่","กะหล่ำปลีผัดน้ำปลา","กุ้งแม่น้ำเผา",
+  "กุ้งอบวุ้นเส้น","ขนมครก","ข้าวเหนียวมะม่วง","ข้าวขาหมู","ข้าวคลุกกะปิ","ข้าวซอย","ข้าวผัด","ข้าวผัดกุ้ง","ข้าวมันไก่","ข้าวหมกไก่","ต้มข่าไก่","ต้มยำกุ้ง","ทอดมัน","ปอเปี๊ยะทอด","ผักบุ้งไฟแดง","ผัดไทย",
+  "ผัดกะเพรา","ผัดซีอิ๊ว","ผัดฟักทอง","ผัดมะเขือยาว","ผัดหอยลาย","ฝอยทอง","พะแนง","ยำถั่วพู","ยำวุ้นเส้น","ลาบหมู","สังขยาฟักทอง","สาคูไส้หมู","ส้มตำ","หมูปิ้ง","หมูสะเต๊ะ","ห่อหมก"];
+// typical recipe allergens (for flagging risky mix-ups only)
+const PEANUT=new Set(["masaman","padthai","satay","yum_tua_ploo","somtam"]);
+const SHELL=new Set(["river_prawn","shrimp_ob_woonsen","kao_pad_shrimp","tom_yum_kung","pad_hoi_lai","kao_klook_kapi","yum_woonsen","padthai","somtam","yum_tua_ploo","orange_curry"]);
+const lost=(a,b)=>{ const r=[]; if(PEANUT.has(a)&&!PEANUT.has(b)) r.push("ถั่วลิสง"); if(SHELL.has(a)&&!SHELL.has(b)) r.push("กุ้ง"); return r; };
+const SEQ=["#F3F3FA","#DADAF0","#B5B5DD","#9090C8","#6868AC","#3E3E7A"]; // one hue, light to dark
+const cv=$("#cmCanvas");
+if(cv) fetch("cm48.json").then(r=>r.json()).then(({names,m})=>{
+  const ctx=cv.getContext("2d"), N=48, C=10; let hov=null;
+  const draw=()=>{ ctx.clearRect(0,0,480,480);
+    for(let i=0;i<N;i++) for(let j=0;j<N;j++){ ctx.fillStyle=SEQ[Math.min(5,m[i][j])]; ctx.fillRect(j*C,i*C,C-1,C-1); }
+    for(let i=0;i<N;i++) for(let j=0;j<N;j++) if(i!==j&&m[i][j]&&lost(names[i],names[j]).length){ ctx.strokeStyle="#E5484D"; ctx.lineWidth=2; ctx.strokeRect(j*C+.5,i*C+.5,C-2,C-2); }
+    if(hov){ ctx.fillStyle="rgba(250,172,30,.16)"; ctx.fillRect(0,hov[0]*C,480,C); ctx.fillRect(hov[1]*C,0,C,480); ctx.strokeStyle="#17172E"; ctx.lineWidth=2; ctx.strokeRect(hov[1]*C,hov[0]*C,C-1,C-1); } };
+  draw();
+  const tip=$("#cmTip"), heat=cv.parentElement;
+  const move=e=>{ const r=cv.getBoundingClientRect(), x=(e.touches?e.touches[0].clientX:e.clientX)-r.left, y=(e.touches?e.touches[0].clientY:e.clientY)-r.top;
+    const j=Math.floor(x/r.width*N), i=Math.floor(y/r.height*N); if(i<0||j<0||i>=N||j>=N){ hov=null; tip.hidden=true; draw(); return; }
+    hov=[i,j]; draw(); const v=m[i][j], ls=lost(names[i],names[j]);
+    tip.innerHTML=i===j?`<b>${TH[i]}</b><br>ทายถูก ${v} จาก 5 รูป`:`ของจริง <b>${TH[i]}</b><br>โมเดลทายเป็น ${TH[j]} ${v} รูป${ls.length?`<br>ถ้าเชื่อรูปอย่างเดียว จะพลาดเรื่อง${ls.join(" และ ")}`:""}`;
+    tip.hidden=false; const hr=heat.getBoundingClientRect(); let tx=x+(r.left-hr.left)+14, ty=y+(r.top-hr.top)+14; if(tx>hr.width-230) tx-=250; tip.style.left=tx+"px"; tip.style.top=ty+"px"; };
+  cv.addEventListener("mousemove",move); cv.addEventListener("touchstart",move,{passive:true});
+  cv.addEventListener("mouseleave",()=>{ hov=null; tip.hidden=true; draw(); });
+  // legend under the heatmap
+  heat.insertAdjacentHTML("afterend",`<div class="hleg" style="display:flex;align-items:center;gap:6px;margin-top:8px;font-size:12px;color:var(--muted);flex-wrap:wrap"><span>จำนวนรูป 0</span>${SEQ.map(c=>`<i style="width:14px;height:10px;border-radius:2px;background:${c}"></i>`).join("")}<span>5</span><i style="width:12px;height:12px;border:2px solid #E5484D;border-radius:2px;margin-left:12px"></i><span>ทายผิดแบบที่อาจพลาดเรื่องแพ้</span></div>`);
+  // per-class recall: the hardest six
+  const rec=names.map((n,i)=>({i,r:m[i][i]/5})); const full=rec.filter(x=>x.r===1).length;
+  const hard=[...rec].sort((a,b)=>a.r-b.r||a.i-b.i).slice(0,6);
+  $("#rBars").innerHTML=`<p class="allok">ทายถูกครบ 5 จาก 5 รูป ${full} เมนู ส่วนที่ยากที่สุดคือ</p>`+hard.map(x=>`<div class="rbar lo"><span title="${TH[x.i]}">${TH[x.i]}</span><b><i data-w="${x.r*100}"></i></b><em>${Math.round(x.r*100)}%</em></div>`).join("");
+  onView($("#rBars"),()=>$$("#rBars i").forEach(b=>b.style.width=b.dataset.w+"%"),{t:.3});
+  // top mix-ups, risky ones flagged
+  const cf=[]; for(let i=0;i<N;i++) for(let j=0;j<N;j++) if(i!==j&&m[i][j]) cf.push({i,j,v:m[i][j],ls:lost(names[i],names[j])});
+  cf.sort((a,b)=>b.v-a.v||b.ls.length-a.ls.length);
+  const pick=[...cf.filter(c=>c.v>=2).slice(0,3),...cf.filter(c=>c.ls.length&&c.v<2).slice(0,3)];
+  $("#confs").innerHTML=pick.map(c=>`<li class="${c.ls.length?"al":""}"><span><b>${TH[c.i]}</b> ทายเป็น ${TH[c.j]}${c.ls.length?` <span class="flag">เสี่ยง${c.ls.join(" ")}</span>`:""}</span><em>${c.v} รูป</em></li>`).join("");
+}).catch(()=>{});
+
+// ---------- bits that rise into place ----------
 onView($("#layers"),()=>$("#layers").classList.add("play"));
 onView($("#stairs"),()=>$("#stairs").classList.add("play"));
 
-// ---------- live demo: real app in two frames, scaled to fit ----------
+// ---------- live demo: real app in two frames ----------
 const demo=$("#demo");
-function fit(box){ const f=box.querySelector("iframe"); if(!f) return; const w=+box.dataset.w, s=box.clientWidth/w; f.style.width=w+"px"; f.style.height=(box.clientHeight/s)+"px"; f.style.transform=`scale(${s})`; }
 function startDemo(){ if(demo.classList.contains("on")) return; demo.classList.add("on");
-  $$(".ifr",demo).forEach(box=>{ if(getComputedStyle(box.closest(".dphone,.dtv")).display==="none") return;
-    const f=document.createElement("iframe"); f.src=box.dataset.src; f.title=box.closest(".dtv")?"จอร้านเดโม":"แอปเดโมบนมือถือ"; f.loading="lazy"; f.allow="fullscreen; autoplay"; box.appendChild(f); fit(box); new ResizeObserver(()=>fit(box)).observe(box); }); }
+  $$(".ifr",demo).forEach(box=>{ if(getComputedStyle(box.closest(".dphone,.dtv")).display==="none") return; mountFrame(box,box.closest(".dtv")?"จอร้านเดโม":"แอปเดโมบนมือถือ"); }); }
 $("#demoStart")&&($("#demoStart").onclick=startDemo);
 })();

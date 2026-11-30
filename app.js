@@ -128,12 +128,20 @@ const Store=db?{
     async reset(){ const f=fresh(); st.orders=f.orders; st.sold=f.sold; notify(); pub({op:"reset"}); },
   };
 })();
+// lets the landing page put a sample order on the real shop screen inside its frame
+window.KHN={ addOrder:o=>Store.add(o), count:()=>Store.count() };
 let samplePromise=null;
 const getSample=()=>samplePromise||(samplePromise=(window.claude&&window.claude.use?window.claude.use("sample"):Promise.resolve(null)).catch(()=>null));
 
 // ---------- helpers ----------
 const fmt=m=>{ const h=12+Math.floor((30+m)/60), mm=(30+m)%60; return `${h}:${String(mm).padStart(2,"0")}`; }; // minutes after 12:30
 const T0=Date.now();
+// when an order was placed: live orders use createdAt, sample orders are placed a few minutes before 12:30
+const SEED_AGO={1:9,2:6,3:4,4:3};
+const orderedAt=o=>o.createdAt>1e12?o.createdAt:T0-(SEED_AGO[o.createdAt]||2)*60000;
+const agoMin=o=>Math.max(0,Math.floor((Date.now()-orderedAt(o))/60000));
+const agoTxt=o=>{ const m=agoMin(o); return m<1?L("สั่งเมื่อกี้","Just ordered"):L(`สั่งมา ${m} นาที`,`Ordered ${m} min ago`); };
+const agoCls=o=>{ const m=agoMin(o); return m>=10?"late":m>=5?"mid":"ok"; };
 const elapsedMin=()=>Math.floor((Date.now()-T0)/60000);
 function plan(c){ const ti=S.travel==="walk"?0:1; const go=c.go[ti], cook=3+Math.round(c.q*.4), wait=Math.max(0,cook-go);
   const eat=S.eat==="eat"?15:0; const toClass=c.ilc[ti]; const total=go+wait+eat+toClass; const arrive=elapsedMin()+total;
@@ -869,6 +877,7 @@ function Shop(){
     </div></div>`;
   bindLang(app);
   const clk=document.getElementById("clk"); const iv=setInterval(()=>{ if(!document.body.contains(clk)) return clearInterval(iv); const s=Math.floor((Date.now()-T0)/1000); clk.textContent=fmt(Math.floor(s/60))+":"+String(s%60).padStart(2,"0"); },1000);
+  const agoIv=setInterval(()=>{ if(!document.body.contains(clk)) return clearInterval(agoIv); document.querySelectorAll("[data-ago]").forEach(el=>{ const o=S.orders.find(x=>x.id===el.dataset.ago); if(!o) return; el.className="ago "+agoCls(o); el.lastElementChild.textContent=agoTxt(o); }); },10000);
   document.getElementById("snd").onclick=e=>{ soundOn=!soundOn; e.currentTarget.classList.toggle("on",soundOn); e.currentTarget.innerHTML=ic("sound",18)+(soundOn?L("เสียงเปิดอยู่","Sound on"):L("เปิดเสียงแจ้งเตือน","Turn on sound")); if(soundOn) chime(); };
   document.getElementById("rst").onclick=async e=>{ const b=e.currentTarget; if(b.dataset.c!=="1"){ b.dataset.c="1"; b.innerHTML=ic("reset",18)+L("กดอีกครั้งเพื่อยืนยัน","Press again to confirm"); setTimeout(()=>{ b.dataset.c=""; b.innerHTML=ic("reset",18)+L("รีเซ็ตเดโม","Reset demo"); },3000); return; }
     b.disabled=true; for(const o of S.orders){ if(o.live) await Store.del(o.id); else if(o.s0&&o.status!==o.s0) await Store.update(o.id,{status:o.s0}); } await Store.setStock({m4:true}); b.disabled=false; b.dataset.c=""; b.innerHTML=ic("reset",18)+L("รีเซ็ตเดโม","Reset demo"); };
@@ -885,7 +894,7 @@ function paintShop(){
   ["new","cooking","ready"].forEach(stt=>{ const box=document.getElementById("l-"+stt); const Ls=list.filter(o=>o.status===stt); const nEl=document.getElementById("n-"+stt); if(nEl.textContent!==String(Ls.length)){ nEl.textContent=Ls.length; bump(nEl); }
     box.innerHTML=Ls.length?Ls.map(o=>{ const isNew=!seen.has(o.id)&&!firstLoad; const moved=!firstLoad&&prevStatus.get(o.id)&&prevStatus.get(o.id)!==o.status; if(isNew&&o.live) fresh=true;
       const btn=stt==="new"?`<button class="act go" data-a="cooking" data-id="${o.id}">${ic("cook",20)}${L("เริ่มทำ","Start cooking")}</button>`:stt==="cooking"?`<button class="act done" data-a="ready" data-id="${o.id}">${ic("check",20,2.6)}${L("เสร็จแล้ว เรียกลูกค้า","Done, call customer")}</button>`:`<button class="act give" data-a="picked" data-id="${o.id}">${ic("bag",20)}${L("ส่งให้ลูกค้าแล้ว","Handed over")}</button>`;
-      return `<article class="oc ${isNew&&o.live?"fresh":""} ${moved?"moved":""}"><div class="h">${pf(o)}<div style="flex:1;min-width:0"><div class="code">${esc(o.code)}</div><div class="who">${esc(o.name)}</div>
+      return `<article class="oc ${isNew&&o.live?"fresh":""} ${moved?"moved":""}"><div class="h">${pf(o)}<div style="flex:1;min-width:0"><div class="code">${esc(o.code)}<span class="ago ${agoCls(o)}" data-ago="${esc(o.id)}">${ic("clock",14,2.4)}<span>${agoTxt(o)}</span></span></div><div class="who">${esc(o.name)}</div>
         <div class="meta">${o.status==="ready"?L("รอลูกค้ามารับ","Waiting for pickup"):L(`${o.travel==="walk"?"เดิน":"ขี่"}มา ถึงในประมาณ ${esc(o.eta)} นาที`,`${o.travel==="walk"?"Walking":"Riding"}, here in about ${esc(o.eta)} min`)} ${o.paid?L("จ่ายแล้ว","Paid"):L("จ่ายที่ร้าน","Pay at shop")} ฿${esc(o.total)}</div></div>${stt==="cooking"?`<span class="wokmini" aria-hidden="true">${ic("cook",22)}</span>`:""}</div>
         ${o.allergy?`<div class="allergy">${ic("alert",18)}${L("แพ้"+esc(o.allergy),esc(ALG_EN[o.allergy]||o.allergy)+" allergy")}</div>`:""}
         <div class="items">${(o.items||[]).map(x=>{ const d=DISHES.find(z=>z.id===x.id); return `<div class="it"><b>${esc(L(x.name,d?d.en:x.name))}${x.qty>1?" x"+esc(x.qty):""}</b> <span style="color:var(--muted)">${esc(L(x.size||"",x.size==="พิเศษ"?"Large":"Regular"))}</span>
