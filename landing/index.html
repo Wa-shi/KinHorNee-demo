@@ -1,0 +1,440 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>กินหอนี้ KinHorNee</title>
+<meta name="description" content="กินหอนี้ แอปสั่งข้าวล่วงหน้าในโรงอาหาร มช. รู้ก่อนเดินไปกินว่าร้านเปิดไหม คิวยาวแค่ไหน ของหมดหรือยัง แล้วยังเข้าเรียนทัน">
+<meta property="og:title" content="กินหอนี้ รู้ก่อนเดินไปกิน แถมเข้าเรียนทัน">
+<meta property="og:description" content="สั่งข้าวล่วงหน้าตามตารางเรียน ดูคิวสดทุกโรงอาหารใน มช. ให้ AI จัดเมนูให้ทั้งกลุ่มโดยเลี่ยงของที่แพ้">
+<meta property="og:image" content="img/s-home.webp">
+<meta name="theme-color" content="#6868AC">
+<link rel="icon" href="../icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="landing.css?v=2">
+</head>
+<body>
+
+<a class="skip" href="#main">ข้ามไปเนื้อหา</a>
+
+<header class="top" id="top">
+  <div class="topin">
+    <a class="brand" href="#main" aria-label="กินหอนี้ หน้าแรก"><span class="logo" data-logo="30"></span><b>กินหอนี้</b></a>
+    <nav class="links" aria-label="เมนูหลัก">
+      <a href="#day">ใช้งานยังไง</a>
+      <a href="#play">ลองกดเล่น</a>
+      <a href="#safe">ความปลอดภัย</a>
+      <a href="#partners">ร้านค้าและ มช.</a>
+    </nav>
+    <a class="btn candle sm" href="#try">ลองแอปเดโม</a>
+  </div>
+  <!-- the lunch clock: the page scroll is Ryan's lunch break -->
+  <div class="rail" id="rail" aria-hidden="true">
+    <div class="railin">
+      <span class="rt" id="railTime">12:30</span>
+      <span class="rmsg" id="railMsg">ไรอั้นเพิ่งเลิกคาบ อีก 30 นาทีต้องถึง ILC</span>
+      <div class="rtrack"><i class="rfill" id="railFill"></i><i class="rdot" id="railDot"><span data-logo="18"></span></i></div>
+      <span class="rend"><b>13:00</b> คาบต่อไป</span>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+
+<!-- ============ HERO ============ -->
+<section class="hero" data-t="12:30" data-say="ไรอั้นเพิ่งเลิกคาบ อีก 30 นาทีต้องถึง ILC">
+  <div class="wrap herogrid">
+    <div class="herotext">
+      <h1>รู้ก่อนเดินไปกิน<br>แถมเข้าเรียนทัน</h1>
+      <p class="lede">กินหอนี้บอกว่าร้านไหนเปิด คิวยาวแค่ไหน ของหมดหรือยัง แล้วให้สั่งข้าวล่วงหน้าตามเวลาว่างในตารางเรียน เดินไปถึงร้าน ข้าวก็พร้อมพอดี</p>
+      <div class="cta">
+        <a class="btn candle" href="#try">ลองแอปเดโม</a>
+        <a class="btn ghostw" href="#day">ดูวันหนึ่งของไรอั้น</a>
+      </div>
+      <ul class="facts">
+        <li><span data-ic="check"></span>ฟรีทั้งนักศึกษาและร้านค้า</li>
+        <li><span data-ic="user"></span>เข้าด้วย CMU Account</li>
+        <li><span data-ic="pin"></span>เมนูและราคาจริง หอ 3 และหอ 4</li>
+      </ul>
+    </div>
+
+    <div class="herovis" aria-hidden="true">
+      <div class="phone tilt"><img src="img/s-home.webp" alt="" width="585" height="1266"></div>
+      <!-- the pinto assembles itself: lid = pickup code, tiers = dishes, base = pickup time -->
+      <div class="pinto big" id="heroPinto">
+        <div class="handle"></div>
+        <div class="lid"><span>A-17</span></div>
+        <div class="tier t1"><img src="../img/m1.jpg" alt=""><span>ข้าวมันไก่</span><b>฿35</b></div>
+        <div class="tier t2"><img src="../img/m5.jpg" alt=""><span>ข้าวไก่ย่าง</span><b>฿35</b></div>
+        <div class="base"><span data-ic="clock"></span>พร้อมรับ 12:41</div>
+      </div>
+      <div class="notif" id="heroNotif"><span class="nlogo" data-logo="22"></span><div><b>อาหารพร้อมแล้ว</b><small>A-17 ข้าวมันไก่ยินดี หอ 3</small></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PROBLEM ============ -->
+<section class="why" id="why" data-t="12:30" data-say="ถ้าเดินไปหาเอง จะเกิดอะไรขึ้น">
+  <div class="wrap">
+    <h2>พักเที่ยงมี 30 นาที<br>แต่การหาข้าวกินอาจใช้ถึง 60</h2>
+    <p class="sub">นักศึกษาไม่รู้ว่าร้านเปิดไหม คิวยาวแค่ไหน ของหมดหรือยัง จนกว่าจะเดินไปถึง พอเจอร้านพักหรือของหมดก็ต้องเดินต่อ แล้วเข้าเรียนสาย</p>
+
+    <div class="tl" id="tl">
+      <div class="tlscale"><span style="left:0">12:30</span><span style="left:50%">13:00</span><span style="left:100%">13:30</span><i class="tlclass" style="left:50%"><b>เข้าเรียน</b></i></div>
+      <div class="tlrow before">
+        <div class="tllab"><b>เดินไปหาเอง</b><small id="tlBeforeRes">สาย 26 นาที</small></div>
+        <div class="tlbar">
+          <i style="--w:13.3%;--d:0s" class="seg walk">เดินไปหอ 4</i>
+          <i style="--w:5%;--d:.5s" class="seg bad">ร้านพัก</i>
+          <i style="--w:10%;--d:.8s" class="seg walk">เดินไปหอ 3</i>
+          <i style="--w:20%;--d:1.2s" class="seg queue">ต่อคิว</i>
+          <i style="--w:6.7%;--d:1.8s" class="seg bad">ของหมด</i>
+          <i style="--w:25%;--d:2.1s" class="seg eat">กิน</i>
+          <i style="--w:13.3%;--d:2.6s" class="seg walk">เดินไปเรียน</i>
+        </div>
+      </div>
+      <div class="tlrow after">
+        <div class="tllab"><b>ใช้กินหอนี้</b><small>ทัน เหลือ 4 นาที</small></div>
+        <div class="tlbar">
+          <i style="--w:3.3%;--d:3.2s" class="seg app">สั่ง</i>
+          <i style="--w:6.7%;--d:3.4s" class="seg walk">ขี่ไป</i>
+          <i style="--w:3.3%;--d:3.7s" class="seg app">รับ</i>
+          <i style="--w:25%;--d:3.9s" class="seg eat">กิน</i>
+          <i style="--w:5%;--d:4.3s" class="seg walk">ไป ILC</i>
+        </div>
+      </div>
+      <button class="replay" data-replay="tl"><span data-ic="refresh"></span>เล่นอีกครั้ง</button>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><b><span data-count="60">0</span><small>นาที</small></b><p>เวลาหาข้าวต่อมื้อที่นานที่สุด จากการสำรวจของทีม</p></div>
+      <div class="stat"><b><span data-count="38000">0</span><small>คน</small></b><p>นักศึกษา มช. ที่ต้องหาข้าวกลางวันระหว่างคาบ</p></div>
+      <div class="stat"><b><span data-count="3800">0</span><small>ชั่วโมงต่อวัน</small></b><p>เวลาที่เสียไป ถ้าแค่ 1 ใน 5 คนเสียวันละ 30 นาที</p>
+        <div class="people" aria-hidden="true"><i></i><i></i><i></i><i class="r"></i><i></i><i></i><i></i><i></i><i class="r"></i><i></i></div></div>
+    </div>
+    <p class="note">ตัวเลขเป็นการประมาณของทีมจากแบบสำรวจ ยังต้องยืนยันด้วยการทดลองใช้จริง</p>
+  </div>
+</section>
+
+<!-- ============ A DAY: scrollytelling with a sticky phone ============ -->
+<section class="day" id="day">
+  <div class="wrap">
+    <h2>วันอังคาร 12:30 ของไรอั้น</h2>
+    <p class="sub">ไรอั้น ปี 2 CAMT แพ้ถั่วลิสง เพิ่งเลิกคาบ English 2 ที่ RB3 และต้องไปเรียน Comp Org ที่ ILC ตอน 13:00 เลื่อนลงไปดูว่ากินหอนี้ช่วยยังไงทีละนาที</p>
+  </div>
+  <div class="wrap daygrid">
+    <ol class="steps" id="steps">
+      <li class="step" data-t="12:30" data-say="แอปรู้ว่าคาบต่อไปเริ่ม 13:00" data-shot="s-scan">
+        <span class="when">12:30</span>
+        <h3>แอปรู้ตารางเรียนอยู่แล้ว</h3>
+        <p>ดึงตารางจากระบบทะเบียน มช. ได้ในแตะเดียว ถ้าเชื่อมไม่ได้ก็ถ่ายรูปตารางให้ AI อ่าน ช่องไหนอ่านไม่ชัด แอปจะถามก่อนบันทึก</p>
+        <p class="tiny"><span data-ic="shield"></span>อ่านแค่ วิชา เวลา และห้อง ไม่อ่านเกรด และลบรูปหลังอ่าน</p>
+        <img class="mshot" src="img/s-scan.webp" alt="หน้าจอ AI อ่านรูปตารางเรียน" loading="lazy">
+      </li>
+      <li class="step" data-t="12:31" data-say="เหลือ 29 นาที แอปคิดเวลาให้" data-shot="s-home">
+        <span class="when">12:31</span>
+        <h3>นับถอยหลังถึงคาบต่อไป</h3>
+        <p>หน้าแรกบอกว่าเหลือกี่นาทีก่อนเข้าเรียน เลือกว่าเดินหรือขี่มอไซค์ นั่งกินหรือห่อ แล้วแอปคำนวณให้ว่ากินที่ไหนจะถึงห้องกี่โมง</p>
+        <img class="mshot" src="img/s-home.webp" alt="หน้าแรกพร้อมนับถอยหลัง" loading="lazy">
+      </li>
+      <li class="step" data-t="12:31" data-say="เลือกวิธีหาร้าน" data-shot="s-pick">
+        <span class="when">12:31</span>
+        <h3>หาร้านได้ 2 แบบ</h3>
+        <p><b>ใกล้สุดที่ไปทัน</b> เรียงโรงอาหารตามเวลาที่จะถึงห้อง รวมคิวและเวลาเดินแล้ว หรือ <b>เลือกโรงอาหารเอง</b> ตามหอ คณะ หรือร้านโปรด</p>
+        <img class="mshot" src="img/s-pick.webp" alt="หน้าเลือกโรงอาหารเอง" loading="lazy">
+      </li>
+      <li class="step" data-t="12:32" data-say="ดูคิวสดก่อนออกเดิน" data-shot="s-map">
+        <span class="when">12:32</span>
+        <h3>เห็นคิวสดทุกโรงอาหารบนแผนที่ 3D</h3>
+        <p>แผนที่ มช. จาก OpenStreetMap วงแดงใหญ่คือคิวยาว สีเขียวคือว่าง พร้อมเส้นทางจากห้องเรียนไปโรงอาหาร</p>
+        <img class="mshot" src="img/s-map.webp" alt="แผนที่ 3D ของ มช. พร้อมคิวสด" loading="lazy">
+      </li>
+      <li class="step" data-t="12:32" data-say="เพื่อนอีก 4 คนจะกินด้วย" data-shot="s-ai">
+        <span class="when">12:32</span>
+        <h3>ให้ AI จัดเมนูให้ทั้งกลุ่ม</h3>
+        <p>พิมพ์หรือพูดว่า "5 คน แพ้ถั่ว 1 คน งบคนละ 50" แล้ว AI จัดให้ทีละคน แอปตรวจซ้ำเรื่องของที่แพ้ ของหมด งบ และเวลา ก่อนให้คุณกดยืนยัน</p>
+        <img class="mshot" src="img/s-ai.webp" alt="หน้า AI จัดเมนูให้กลุ่ม" loading="lazy">
+      </li>
+      <li class="step" data-t="12:33" data-say="หยิบใส่ปิ่นโต" data-shot="s-pinto">
+        <span class="when">12:33</span>
+        <h3>หยิบใส่ปิ่นโต</h3>
+        <p>กดบวกที่จาน รูปจานบินเข้าปิ่นโต ปรับข้าวน้อย ไม่เอาหนัง แยกน้ำจิ้ม หรือฝากโน้ตถึงร้านได้ จานไหนมีของที่คุณแพ้ แอปเตือนตั้งแต่ยังไม่กด</p>
+        <img class="mshot" src="img/s-pinto.webp" alt="เมนูร้านพร้อมปิ่นโต" loading="lazy">
+      </li>
+      <li class="step" data-t="12:34" data-say="จ่ายแล้ว ร้านเห็นออเดอร์ทันที" data-shot="s-qr" data-tv="1">
+        <span class="when">12:34</span>
+        <h3>จ่ายด้วย QR แล้วจอร้านเด้งทันที</h3>
+        <p>จ่ายพร้อมเพย์ในแอป ออเดอร์ขึ้นจอ 24 นิ้วที่ร้านในวินาทีเดียว พร้อมรูปโปรไฟล์ของคนสั่งและป้ายเตือนเรื่องแพ้อาหาร ร้านไม่ต้องกดรับ</p>
+        <img class="mshot" src="img/s-qr.webp" alt="หน้าจ่ายด้วย QR" loading="lazy">
+        <img class="mshot wide" src="img/shop.webp" alt="จอร้าน 24 นิ้ว" loading="lazy">
+      </li>
+      <li class="step" data-t="12:41" data-say="ข้าวพร้อมแล้ว" data-shot="s-lock">
+        <span class="when">12:41</span>
+        <h3>ข้าวพร้อม แอปเตือนเอง</h3>
+        <p>ไม่ต้องเปิดแอปคอยดู สถานะขึ้นบน Dynamic Island และหน้าจอล็อก จาก ร้านรับ กำลังทำ จนพร้อมรับ</p>
+        <img class="mshot" src="img/s-lock.webp" alt="หน้าจอล็อกแจ้งว่าอาหารพร้อม" loading="lazy">
+      </li>
+      <li class="step" data-t="12:44" data-say="ถึงร้าน แตะรับ" data-shot="s-nfc">
+        <span class="when">12:44</span>
+        <h3>แตะสติกเกอร์ที่เคาน์เตอร์ รับข้าวเลย</h3>
+        <p>แตะมือถือหรือนาฬิกาที่สติกเกอร์ NFC ของร้าน ไม่ต้องต่อคิว ไม่ต้องตะโกนเรียกชื่อ ใช้ QR หรือบอกรหัสแทนก็ได้</p>
+        <img class="mshot" src="img/s-nfc.webp" alt="หน้าแตะ NFC รับอาหาร" loading="lazy">
+      </li>
+      <li class="step" data-t="12:48" data-say="กินเสร็จ เดินไป ILC 5 นาที" data-shot="s-picked">
+        <span class="when">12:48</span>
+        <h3>กินอิ่ม แล้วยังถึงห้องทัน</h3>
+        <p>แอปบอกว่ากินได้ถึงกี่โมงถึงจะทันคาบ บันทึกเป็นชุดประจำไว้กดสั่งซ้ำพรุ่งนี้ได้ในแตะเดียว</p>
+        <img class="mshot" src="img/s-picked.webp" alt="หน้ารับข้าวแล้ว" loading="lazy">
+      </li>
+    </ol>
+    <div class="stage" aria-hidden="true">
+      <div class="stick">
+        <div class="phone"><img id="stageA" src="img/s-scan.webp" alt="" width="585" height="1266"><img id="stageB" class="off" src="img/s-scan.webp" alt="" width="585" height="1266"></div>
+        <div class="tv" id="stageTv"><img src="img/shop.webp" alt=""><span class="pop">A-25 เด้งเข้าจอร้าน</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PLAYGROUND ============ -->
+<section class="playground" id="play" data-t="12:50" data-say="ระหว่างเดินไปเรียน ลองกดเล่นดู">
+  <div class="wrap">
+    <h2>ลองกดเล่นดู</h2>
+    <p class="sub">แต่ละอันคือฟีเจอร์จริงในแอป ย่อมาให้ลองกดตรงนี้ได้เลย</p>
+  </div>
+
+  <!-- F1 modes -->
+  <div class="wrap feat">
+    <div class="ftext">
+      <h3>2 โหมดหาร้าน เรียงใหม่ให้ทันที</h3>
+      <p>สลับเดินหรือขี่ แอปคิดเวลาเดินทาง คิว และเวลาทำอาหารใหม่หมด แล้วบอกว่าแต่ละที่ทันคาบหรือสาย ถ้าอยากเลือกเอง ก็กรองตามหอ คณะ หรือร้านโปรด</p>
+      <ul class="ticks"><li>ไม่ใช้ GPS ใช้ห้องเรียนในตารางเป็นจุดเริ่ม</li><li>สั่งล่วงหน้าแล้ว ร้านทำระหว่างที่คุณเดินไป</li></ul>
+    </div>
+    <div class="fbox modes" id="fModes">
+      <div class="mtabs" role="group" aria-label="วิธีหาร้าน">
+        <button data-mode="near" aria-pressed="true"><span data-ic="nav"></span>ใกล้สุดที่ไปทัน</button>
+        <button data-mode="pick" aria-pressed="false"><span data-ic="star"></span>เลือกเอง</button>
+      </div>
+      <div class="msub" id="mSubNear" role="group" aria-label="เดินทางยังไง">
+        <button data-go="walk" aria-pressed="false"><span data-ic="walk"></span>เดิน</button>
+        <button data-go="moto" aria-pressed="true"><span data-ic="moto"></span>มอไซค์</button>
+      </div>
+      <div class="msub" id="mSubPick" role="group" aria-label="กรองตาม" hidden>
+        <button data-f="dorm" aria-pressed="true">หอ</button>
+        <button data-f="faculty" aria-pressed="false">คณะ</button>
+        <button data-f="fav" aria-pressed="false"><span data-ic="heart"></span>ร้านโปรด</button>
+      </div>
+      <ul class="clist" id="cList"></ul>
+    </div>
+  </div>
+
+  <!-- F2 stock -->
+  <div class="wrap feat rev">
+    <div class="ftext">
+      <h3>ของหมดรู้ก่อนเดินไป</h3>
+      <p>แม่ค้ากดจานเดียวบนจอร้านเพื่อบอกว่าหมด แอปของทุกคนเปลี่ยนตามในวินาทีนั้น ไม่มีใครต้องต่อคิวยาวแล้วมาเจอว่าหมด ซึ่งร้านค้าบอกเราว่าเป็นปัญหาที่เจ็บที่สุด</p>
+    </div>
+    <div class="fbox stock" id="fStock">
+      <div class="shoptab"><span data-ic="tv"></span>จอร้าน<button class="tapdot" id="stockTap" tabindex="-1"></button></div>
+      <ul class="slist" id="sList"></ul>
+    </div>
+  </div>
+
+  <!-- F3 pinto -->
+  <div class="wrap feat">
+    <div class="ftext">
+      <h3>ออเดอร์ของคุณคือปิ่นโต</h3>
+      <p>ทุกจานที่หยิบคือหนึ่งชั้นของปิ่นโต ฝาคือรหัสรับ ฐานคือเวลาที่ข้าวจะพร้อม ลองกดบวกที่จานด้านขวาดู</p>
+    </div>
+    <div class="fbox pintoplay" id="fPinto">
+      <ul class="dishes" id="dList"></ul>
+      <div class="pbox">
+        <div class="pinto mini" id="miniPinto">
+          <div class="handle"></div>
+          <div class="lid"><span>A-25</span></div>
+          <div class="tiers" id="pTiers"></div>
+          <div class="base"><span data-ic="clock"></span><span id="pReady">ยังว่างอยู่</span></div>
+        </div>
+        <div class="ptotal"><span id="pCount">0 จาน</span><b id="pSum">฿0</b></div>
+        <button class="replay" id="pReset"><span data-ic="refresh"></span>เทปิ่นโต</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- F4 AI: the big one -->
+  <div class="aiwrap">
+    <div class="wrap feat ai">
+      <div class="ftext">
+        <h3>AI จัดเมนูให้ทั้งกลุ่ม แอปตรวจซ้ำทุกจาน</h3>
+        <p>ใช้ AI ทีละตัว Gemini เป็นตัวหลัก สลับเป็น Claude Sonnet ได้ในแตะเดียว AI ได้รับแค่คำขอกับเมนูที่ยังมี ไม่มีชื่อ ไม่มีรหัสนักศึกษา</p>
+        <p>เรื่องแพ้อาหาร พลาดไม่ได้ เราจึงวัด AI ด้วย <b>Recall</b> คือในจานที่มีสารก่อภูมิแพ้จริง AI จับได้กี่จาน จานที่ "อาจมีปน" นับว่าเสี่ยงด้วย แล้วแอปยังตรวจซ้ำกับข้อมูลเมนู 246 จาน 13 สารก่อภูมิแพ้ อีกชั้น</p>
+        <div class="prov" role="group" aria-label="เลือก AI">
+          <button data-prov="gemini" aria-pressed="true"><span data-ai></span>Gemini<small>หลัก</small></button>
+          <button data-prov="claude" aria-pressed="false"><span data-ai></span>Claude Sonnet<small>สำรอง</small></button>
+        </div>
+      </div>
+      <div class="fbox aibox" id="fAI">
+        <div class="aiq"><span data-ai class="spark"></span><span id="aiType"></span><i class="caret"></i></div>
+        <ol class="aipeople" id="aiPeople"></ol>
+        <div class="aicheck" id="aiCheck">
+          <b>แอปตรวจซ้ำ ไม่เชื่อ AI อย่างเดียว</b>
+          <ul>
+            <li>ไม่มีจานที่หมด</li>
+            <li>รวม ฿180 ไม่เกินงบ ฿250</li>
+            <li>คนที่ 5 ไม่มีถั่วลิสงในจาน</li>
+            <li>พร้อมรับ 12:35 ถึงห้องทัน</li>
+          </ul>
+        </div>
+        <div class="cm" id="aiCM">
+          <div class="cmh"><b>ตรวจของแพ้ด้วย Recall</b><span class="rec"><b id="cmRec">0%</b><small>Recall</small></span></div>
+          <div class="cmg">
+            <span></span><span class="ch">มีจริง</span><span class="ch">ไม่มีจริง</span>
+            <span class="rh">AI บอกเสี่ยง</span><span class="c tp"><b data-cm="47">0</b><small>จับได้</small></span><span class="c fp"><b data-cm="1">0</b><small>เตือนเกิน</small></span>
+            <span class="rh">AI บอกปลอดภัย</span><span class="c fn"><b data-cm="1" id="cmFN">0</b><small>หลุด</small><em>ข้อมูลร้านจับซ้ำได้</em></span><span class="c tn"><b data-cm="79">0</b><small>ปลอดภัย</small></span>
+          </div>
+          <p class="cmnote">ตัวอย่างจากเดโม เมนูหอ 3 ตรวจถั่วลิสงและนม AI พลาด 1 จาน แต่ชั้นข้อมูลร้านจับได้ จานเสี่ยงที่ถึงมือคุณจึงเป็น 0</p>
+        </div>
+        <button class="replay" data-replay="ai"><span data-ic="refresh"></span>ให้ AI จัดใหม่</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- F5 shop board -->
+  <div class="wrap feat rev">
+    <div class="ftext">
+      <h3>จอร้าน 24 นิ้ว ออเดอร์เข้าเอง</h3>
+      <p>ตอนเที่ยงแม่ค้ามือไม่ว่าง จอร้านจึงรับออเดอร์อัตโนมัติ เรียงเป็น รอทำ กำลังทำ และพร้อมรับ แต่ละใบมีรูปคนสั่ง เวลาที่จะเดินมาถึง และป้ายแดงถ้าลูกค้าแพ้อะไร</p>
+      <ul class="ticks"><li>มือถือกับจอร้านซิงก์กันภายใน 1 ถึง 2 วินาที</li><li>มีเสียงแจ้งเตือนเมื่อออเดอร์ใหม่เข้า</li></ul>
+    </div>
+    <div class="fbox board" id="fBoard">
+      <div class="bhead"><span class="blogo" data-logo="20"></span><b>ข้าวมันไก่ยินดี</b><span class="bclock" id="bClock">12:34</span></div>
+      <div class="bcols">
+        <div class="bcol" data-col="new"><h4>รอทำ</h4></div>
+        <div class="bcol" data-col="cook"><h4>กำลังทำ</h4></div>
+        <div class="bcol" data-col="ready"><h4>พร้อมรับ</h4></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- F6 island + NFC -->
+  <div class="wrap feat">
+    <div class="ftext">
+      <h3>แจ้งเตือนบนเกาะ แตะรับที่เคาน์เตอร์</h3>
+      <p>สถานะวิ่งบน Dynamic Island ตั้งแต่ร้านรับจนข้าวพร้อม พอถึงร้านก็แตะมือถือที่สติกเกอร์ NFC เป็นอันรับเสร็จ ร้านเห็นทันทีว่าใครรับไปแล้ว</p>
+    </div>
+    <div class="fbox island" id="fIsland">
+      <div class="iphone">
+        <div class="isl" id="isl"><span class="ilogo" data-logo="16"></span><span class="icode">A-25</span><span class="ibar"><i></i><i></i><i></i><i></i></span><span class="itxt" id="islTxt">ร้านรับแล้ว</span></div>
+        <div class="iscreen"><b>12:41</b><small>อังคาร 1 ธันวาคม</small></div>
+      </div>
+      <div class="sticker"><span class="slogo" data-logo="26"></span><span data-ic="nfc"></span><small>แตะตรงนี้</small><i class="ring"></i><i class="ring r2"></i></div>
+      <div class="okmsg" id="islOk"><span data-ic="check"></span>รับข้าวแล้ว 12:44</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ TRY THE REAL APP ============ -->
+<section class="try" id="try" data-t="12:52" data-say="ลองสั่งเองเลย">
+  <div class="wrap">
+    <h2>ลองของจริง สั่งจากมือถือแล้วดูจอร้านเด้ง</h2>
+    <p class="sub">ด้านล่างคือแอปเดโมตัวเต็ม ไม่ใช่วิดีโอ ล็อกอินด้วย CMU Account จำลอง เลือกข้าวที่ร้านยินดี หอ 3 แล้วจ่าย ออเดอร์จะเด้งบนจอร้านข้างๆ</p>
+    <div class="demo" id="demo">
+      <div class="dphone"><div class="phone live"><div class="ifr" data-src="../index.html#student" data-w="390" data-h="844"></div></div><span class="cap"><span data-ic="phone"></span>มือถือนักศึกษา</span></div>
+      <div class="dtv"><div class="tv live"><div class="ifr" data-src="../index.html#shop" data-w="1440" data-h="900"></div></div><span class="cap"><span data-ic="tv"></span>จอร้าน 24 นิ้ว</span></div>
+      <button class="start" id="demoStart"><span class="sp" data-logo="40"></span><b>เริ่มเดโมสด</b><small>โหลดแอปจริง 2 จอ</small></button>
+    </div>
+    <div class="dlinks">
+      <a class="btn peri" href="../index.html#student" target="_blank" rel="noopener"><span data-ic="phone"></span>เปิดแอปบนมือถือ</a>
+      <a class="btn line" href="../index.html#shop" target="_blank" rel="noopener"><span data-ic="tv"></span>เปิดจอร้านอีกเครื่อง</a>
+      <a class="btn line" href="../index.html#demo" target="_blank" rel="noopener"><span data-ic="expand"></span>โหมดนำเสนอเต็มจอ</a>
+    </div>
+    <p class="note">เปิดมือถือกับจอร้านคนละเครื่องก็ได้ ออเดอร์ส่งข้ามเครื่องผ่านอินเทอร์เน็ตใน 1 ถึง 2 วินาที เดโมนี้สั่งได้เฉพาะร้านยินดี หอ 3 และ AI ในเว็บนี้ใช้กฎในแอปแทน เพราะไม่ได้ใส่คีย์ AI ไว้</p>
+  </div>
+</section>
+
+<!-- ============ SAFETY ============ -->
+<section class="safe" id="safe" data-t="12:53" data-say="AI เสนอ คุณเป็นคนกด">
+  <div class="wrap safegrid">
+    <div>
+      <h2>AI เสนอ คุณเป็นคนกด</h2>
+      <dl class="rules">
+        <div><dt><span data-ic="check"></span>ถามก่อนทุกครั้ง</dt><dd>ไม่สั่ง ไม่จ่าย ไม่ส่งออเดอร์ จนกว่าคุณจะกดยืนยันเอง</dd></div>
+        <div><dt><span data-ic="send"></span>AI ได้รับอะไรบ้าง</dt><dd>Gemini หรือ Claude ทีละตัว ได้แค่คำขอ เมนูที่ยังมี และงบ คนในกลุ่มเป็นแค่ "คนที่ 1 ถึง 5" ไม่มีชื่อหรือรหัสนักศึกษา</dd></div>
+        <div><dt><span data-ic="layers"></span>ทำเองได้แค่ไหน</dt><dd>กรอง จัดเรียง และเตือนจานที่เสี่ยงแพ้ ส่วนการตัดสินใจเป็นของคุณ และแอปตรวจซ้ำกับข้อมูลร้านอีกชั้น</dd></div>
+        <div><dt><span data-ic="lock"></span>เก็บข้อมูลแค่ที่จำเป็น</dt><dd>ร้านเห็นแค่ชื่อเล่นกับรูปที่คุณยอมให้เห็น รายงานให้ร้านและ มช. เป็นตัวเลขรวมเท่านั้น</dd></div>
+      </dl>
+    </div>
+    <div class="layers" id="layers" aria-label="ข้อมูล 3 ชั้นตาม PDPA">
+      <p class="lcap">ข้อมูล 3 ชั้น ตาม PDPA ตั้งแต่ออกแบบ</p>
+      <div class="lay l1"><span data-ic="lock"></span><div><b>ตัวตน</b><small>เข้ารหัส อยู่กับ มช. เท่านั้น</small></div></div>
+      <div class="lay l2"><span data-ic="bag"></span><div><b>ออเดอร์</b><small>ไม่ระบุชื่อ เก็บ 30 วันแล้วลบ</small></div></div>
+      <div class="lay l3"><span data-ic="layers"></span><div><b>รายงาน</b><small>ตัวเลขรวมกลุ่มละ 5 คนขึ้นไป ไม่มีรายคน</small></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SHOPS + CMU ============ -->
+<section class="partners" id="partners" data-t="12:54" data-say="อีกนิดเดียวถึง ILC">
+  <div class="wrap">
+    <h2>ดีกับทุกคนรอบโรงอาหาร</h2>
+    <div class="pgrid">
+      <div class="pcol">
+        <h3><span data-ic="utensils"></span>สำหรับร้านค้า</h3>
+        <ul class="ticks">
+          <li>ใช้ฟรี ไม่หักค่าคอมมิชชัน</li>
+          <li>ออเดอร์เข้าเองตอนเที่ยง ไม่ต้องกดรับ</li>
+          <li>กดบอกของหมดในแตะเดียว ลูกค้าไม่ต้องเสียเที่ยว</li>
+          <li>เห็นออเดอร์ล่วงหน้า เตรียมของได้พอดี ขายได้มากขึ้นในช่วงคนแน่น</li>
+        </ul>
+      </div>
+      <div class="pcol">
+        <h3><span data-ic="home"></span>สำหรับ มช.</h3>
+        <ul class="ticks">
+          <li>เป็นเมนูใหม่ใน CMU Mobile ที่นักศึกษามีอยู่แล้ว ไม่ต้องโหลดแอปเพิ่ม ใช้ CMU Account เดิม</li>
+          <li>เป็นโครงสร้างพื้นฐานของมหาวิทยาลัย แบบเดียวกับบริการนักศึกษาอื่น</li>
+          <li>ตัวเลขภาพรวมแบบไม่ระบุตัวตน เช่น ช่วงไหนคนแน่น เมนูไหนขายดี ช่วยสภานักศึกษาหาสปอนเซอร์มาทำกิจกรรมและส่วนลด</li>
+        </ul>
+      </div>
+    </div>
+
+    <h3 class="rmh">โตทีละขั้น ทดลอง วัดผล แล้วขยาย</h3>
+    <ol class="stairs" id="stairs">
+      <li style="--h:44%"><b>ทดลอง</b><small>เดือน 1 ถึง 3</small><p>หอ 3 และหอ 4 อาสาสมัครคณะละ 20 คน</p></li>
+      <li style="--h:62%"><b>ทั้ง มช.</b><small>เดือน 4 ถึง 12</small><p>อยู่ใน CMU Mobile นักศึกษา 38,000 คน</p></li>
+      <li style="--h:80%"><b>เชียงใหม่</b><small>ปีที่ 2</small><p>มหาวิทยาลัยอื่นในเชียงใหม่</p></li>
+      <li style="--h:100%"><b>ทั่วประเทศ</b><small>ปีที่ 3</small><p>มหาวิทยาลัยทั่วไทย แล้วไปต่างประเทศ</p></li>
+    </ol>
+    <div class="kpis">
+      <p class="kcap">เป้าหมายช่วงทดลอง</p>
+      <div><b>15 นาที</b><small>เวลาที่ประหยัดได้ต่อมื้อ</small></div>
+      <div><b>90%</b><small>เข้าเรียนทันหลังพักเที่ยง</small></div>
+      <div><b>300</b><small>ออเดอร์ต่อวัน</small></div>
+      <div><b>100%</b><small>Recall เรื่องแพ้อาหาร</small></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ END ============ -->
+<section class="end" data-t="12:56" data-say="ถึงห้องแล้ว เหลือ 4 นาที" data-done="1">
+  <div class="wrap endin">
+    <div class="endclock"><span data-ic="check"></span>12:56</div>
+    <h2>ถึงห้องเรียนแล้ว เหลืออีก 4 นาที</h2>
+    <p class="sub">อิ่มด้วย ทันเรียนด้วย ลองแอปเดโมดูได้เลย</p>
+    <div class="cta"><a class="btn candle" href="#try">ลองแอปเดโม</a><a class="btn ghostw" href="../index.html#student" target="_blank" rel="noopener">เปิดบนมือถือ</a></div>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <div class="wrap footgrid">
+    <div><span class="brand"><span class="logo" data-logo="26"></span><b>กินหอนี้</b></span><p>ทีม ตัวฟรีมช จาก Hack on the Rock 2026 เชียงใหม่ สาย Smart People</p></div>
+    <div><b>AI ที่ใช้</b><p>Google Gemini เป็นตัวหลัก Claude Sonnet สลับใช้แทนได้ รองรับ Matthew แพลตฟอร์ม Generative AI ของ มช. และออกแบบกับเขียนโค้ดร่วมกับ Claude</p></div>
+    <div><b>ข้อมูล</b><p>เมนูและราคาจริงของร้านในหอ 3 และหอ 4 ตรวจเมื่อ 16 ต.ค. 2026 แผนที่จาก OpenStreetMap ค่าพลังงานและโปรตีนในเดโมเป็นค่าตัวอย่าง</p></div>
+  </div>
+</footer>
+
+<script src="landing.js?v=2"></script>
+</body>
+</html>
