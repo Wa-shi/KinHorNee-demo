@@ -474,4 +474,6 @@ const demo=$("#demo");
 function startDemo(){ if(demo.classList.contains("on")) return; demo.classList.add("on");
   $$(".ifr",demo).forEach(box=>{ if(getComputedStyle(box.closest(".dphone,.dtv")).display==="none") return; mountFrame(box,box.closest(".dtv")?"จอร้านเดโม":"แอปเดโมบนมือถือ"); }); }
 $("#demoStart")&&($("#demoStart").onclick=startDemo);
+// 3D map loads only when asked: three.js and the campus data stay off the first page load
+$("#mapStart")&&($("#mapStart").onclick=()=>{ const m=$("#mapDemo"); if(m.classList.contains("on")) return; m.classList.add("on"); const box=$(".ifr",m); box.dataset.w=NARROW()?box.clientWidth:1000; mountFrame(box,"แผนที่ 3D มช."); });
 })();
