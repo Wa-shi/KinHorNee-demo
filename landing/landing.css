@@ -224,10 +224,12 @@ h3{font-size:clamp(21px,2.2vw,26px)}
 .stick .iphone{height:min(740px,100%)}
 .tv{background:#14142A;border-radius:16px;padding:8px;box-shadow:0 24px 40px rgba(23,23,46,.25);position:relative}
 .tv video,.tv img{display:block;width:100%;border-radius:10px}
-.stick .tv{position:absolute;left:-190px;bottom:5%;width:400px;z-index:4;opacity:0;transform:translateX(-30px) rotate(-3deg);transition:opacity .4s,transform .6s var(--spring);pointer-events:none}
-.stick .tv.on{opacity:1;transform:rotate(-3deg)}
+.steptv{margin-top:22px;width:min(520px,100%)}
+.steptv .tv{transform:translateY(24px) rotate(-1.5deg);opacity:0;transition:opacity .45s,transform .6s var(--spring)}
+.steptv .tv.on{opacity:1;transform:rotate(-1.5deg)}
+.steptv .cap{justify-content:flex-start}
 .tv .pop{position:absolute;top:-16px;right:20px;background:var(--candle);color:var(--ink);font-weight:700;font-size:14px;padding:4px 12px;border-radius:99px;box-shadow:0 6px 14px rgba(0,0,0,.18)}
-.stick .tv.on .pop{animation:pop .5s var(--spring) .3s both}
+.steptv .tv.on .pop{animation:pop .5s var(--spring) .3s both}
 @keyframes pop{from{transform:scale(.4);opacity:0}}
 
 /* ===== shop screen (real app) ===== */
@@ -627,6 +629,7 @@ h3{font-size:clamp(21px,2.2vw,26px)}
   .daygrid{grid-template-columns:1fr}
   .stage{display:none}
   .step{min-height:0;opacity:1;padding:28px 0 28px 24px}
+  .steptv .tv{opacity:1;transform:none}
   .mvid{display:block;width:min(280px,78%);margin-top:20px}
   .mvid.iphone{height:auto}
   .feat,.feat.rev{grid-template-columns:1fr;gap:28px;margin-top:64px}

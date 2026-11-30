@@ -142,6 +142,7 @@ if(sv){
     steps.forEach(s=>s.classList.toggle("on",s===st)); showClip(st.dataset.clip); sbTime.textContent=st.dataset.t;
     const tvOn=!!st.dataset.tv; tv.classList.toggle("on",tvOn); if(tvOn){ tvVid.preload="auto"; tvVid.currentTime=0; tvVid.play().catch(()=>{}); } else tvVid.pause(); }),{rootMargin:"-45% 0px -45% 0px"});
   steps.forEach(s=>sio.observe(s)); steps[0]&&steps[0].classList.add("on");
+  if(NARROW()&&tvVid){ tvVid.dataset.src=tvVid.getAttribute("src"); vio.observe(tvVid); }
   onView($("#day"),v=>{ if(NARROW()) return; v?front.play().catch(()=>{}):front.pause(); },{once:false,t:.05});
   // on phones there is no sticky stage: each step gets its own little iPhone
   const addInline=()=>{ if(!NARROW()||$(".mvid")) return;
